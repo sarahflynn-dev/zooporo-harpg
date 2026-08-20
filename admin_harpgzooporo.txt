@@ -1,4 +1,0 @@
-pdx1-shared-a3-10.dreamhost.com
-user: sayjaydev
-pass: rw4JK94hj8*0
-
