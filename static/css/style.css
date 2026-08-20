@@ -1,0 +1,369 @@
+/* Basic site stylesheet: layout, typography, and responsive helpers */
+.kings-regular {
+    font-family: "Kings", cursive;
+    font-weight: 400;
+    font-style: normal;
+}
+
+.noto-sans {
+    font-family: "Noto Sans", sans-serif;
+    font-optical-sizing: auto;
+    font-style: normal;
+    font-variation-settings: "wdth" 100;
+}
+
+/* Colors:*/
+/* Override Bootstrap 5.3.8 theme colors via CSS variables */
+:root {
+    /* Core theme colors */
+    --bs-primary: #032c4d;
+    --bs-secondary: #596286;
+    --bs-success: #004540;
+    --bs-info: #076FC5;
+    --bs-warning: #7E3110;
+    --bs-danger: #570211;
+    --bs-light: #7885BA;
+    --bs-dark: #07080D;
+    --red: #6A0C04;
+    --gold: #AA7B4F;
+    --indigo: #3A3F5F;
+    --onyx: #151513;
+    --jade: #424F34;
+    --white: #E7E6E2;
+    --forest: #151513;
+    --forest2: #424F34;
+    --cream: #E7E6E2;
+    --paper: #E7E6E2;
+    --ink: #151513
+
+    /* BACKGROUNDS */
+    .bg-primary {
+        --bs-bg-opacity: 1;
+        background-color: var(--bs-primary) !important;
+    }
+
+    .bg-secondary {
+        background-color: var(--bs-secondary) !important;
+    }
+
+    .bg-danger {
+        background-color: var(--bs-danger) !important;
+    }
+
+    .bg-success {
+        background-color: var(--bs-success) !important;
+    }
+
+    .bg-info {
+        background-color: var(--bs-info) !important;
+    }
+
+    .bg-warning {
+        background-color: var(--bs-warning) !important;
+    }
+
+    .bg-dark {
+        background-color: var(--bs-dark) !important;
+    }
+
+    .bg-light {
+        background-color: var(--bs-light) !important;
+    }
+
+    /* TEXT COLORS */
+    .text-primary {
+        color: var(--bs-primary) !important;
+    }
+
+    .text-secondary {
+        color: var(--bs-secondary) !important;
+    }
+
+    .text-danger {
+        color: var(--bs-danger) !important;
+    }
+
+    .text-success {
+        color: var(--bs-success) !important;
+    }
+
+    .text-info {
+        color: var(--bs-info) !important;
+    }
+
+    .text-warning {
+        color: var(--bs-warning) !important;
+    }
+
+    .text-dark {
+        color: var(--bs-dark) !important;
+    }
+}
+
+.text-medium {
+    color: #151828 !important
+}
+
+.bg-medium {
+    background-color: #151828 !important
+}
+
+html {
+    scroll-behavior: smooth
+}
+
+body {
+    margin: 0;
+    background: var(--onyx);
+    color: var(--white);
+    font-family: Georgia, "Times New Roman", serif
+}
+
+.brand {
+    font-size: clamp(1.5rem, 3vw, 2.7rem);
+    font-weight: 700;
+    letter-spacing: .04em;
+    color: var(--white);
+    text-decoration: none
+}
+
+.gold {
+    color: var(--gold)
+}
+
+.text-indigo {
+    color: var(--indigo) !important
+}
+
+.bg-indigo {
+    background: var(--indigo) !important
+}
+
+.border-indigo {
+    border-color: var(--indigo) !important
+}
+
+.navbar {
+    position: sticky !important;
+    top: 5px !important;
+    z-index: 1030;
+    width: calc(100% - 10px);
+    margin: 5px auto 0;
+    border: 1px solid #AA7B4F !important;
+    border-radius: 8px;
+    background: rgba(21, 21, 19, .96) !important;
+    box-shadow: 0 8px 22px rgba(21, 21, 19, .45);
+}
+
+.top-nav,
+.navbar {
+    top: 12.5px !important;
+    width: calc(100% - 25px) !important;
+    margin: 12.5px auto 0 !important;
+    border-radius: 20px !important;
+}
+
+.top-nav .container-fluid,
+.navbar .container-fluid {
+    justify-content: center !important;
+}
+
+.top-nav .navbar-collapse,
+.navbar .navbar-collapse {
+    flex-grow: 0 !important;
+}
+
+.top-nav .navbar-nav,
+.navbar .navbar-nav {
+    justify-content: center !important;
+    align-items: center;
+    margin-left: auto !important;
+    margin-right: auto !important;
+}
+
+.nav-link {
+    color: var(--white) !important;
+    font-weight: 700;
+    font-size: .82rem;
+    letter-spacing: .06em
+}
+
+.nav-link:hover {
+    color: var(--gold) !important
+}
+
+.navbar-toggler {
+    border: 1px solid var(--gold) !important
+}
+
+.navbar-toggler-icon {
+    filter: invert(1) sepia(1) saturate(0) brightness(1.7)
+}
+
+.hero {
+    min-height: 610px;
+    background: #151513, url("https://placehold.co/1800x900/424F34/E7E6E2?text=FOREST+HORSES") center/cover
+}
+
+.hero .container {
+    min-height: 610px
+}
+
+.eyebrow {
+    color: var(--gold);
+    font-size: .78rem;
+    font-weight: 700;
+    letter-spacing: .18em
+}
+
+.hero h1 {
+    font-size: clamp(3rem, 6vw, 6rem);
+    line-height: .96;
+    font-weight: 700;
+    text-transform: uppercase;
+    text-shadow: 0 3px 18px #000
+}
+
+.hero p {
+    max-width: 570px;
+    font-size: 1.1rem;
+    line-height: 1.8
+}
+
+.btn-forest {
+    border: 1px solid var(--gold);
+    border-radius: 0;
+    background: #151513;
+    color: var(--white);
+    font-weight: 700;
+    letter-spacing: .07em;
+    padding: .85rem 1.5rem
+}
+
+.btn-forest:hover {
+    background: var(--gold);
+    color: var(--onyx);
+    border-color: var(--gold)
+}
+
+.features {
+    background: var(--jade);
+    border-block: 1px solid #AA7B4F
+}
+
+.icon {
+    font-size: 2.3rem;
+    color: var(--gold)
+}
+
+.paper {
+    color: var(--onyx);
+    background: radial-gradient(circle at 15% 20%, transparent, transparent 25%), var(--white)
+}
+
+.rule {
+    height: 1px;
+    background: #AA7B4F
+}
+
+.section-title {
+    font-weight: 700;
+    text-transform: uppercase
+}
+
+.art-card {
+    border: 1px solid #AA7B4F;
+    border-radius: 0;
+    background: #E7E6E2;
+    box-shadow: 0 12px 25px #1515132b;
+    transition: .25s
+}
+
+.art-card:hover {
+    transform: translateY(-6px)
+}
+
+.art {
+    aspect-ratio: 1/.98;
+    object-fit: cover
+}
+
+.profiles {
+    background: #424F34 url("https://placehold.co/1800x900/424F34/E7E6E2?text=WOODLAND") center/cover
+}
+
+.profile {
+    border: 1px solid #AA7B4F;
+    border-radius: 0;
+    background: var(--white);
+    color: var(--onyx);
+    overflow: hidden
+}
+
+.profile img {
+    height: 100%;
+    min-height: 240px;
+    object-fit: cover
+}
+
+.profile-name {
+    font-size: 1.5rem;
+    font-weight: 700
+}
+
+.profile p,
+.meta {
+    font-size: .78rem;
+    line-height: 1.6
+}
+
+.cta {
+    color: var(--onyx);
+    background: linear-gradient(#E7E6E2e8, #E7E6E2e8), url("https://placehold.co/1800x600/AA7B4F/E7E6E2?text=HORSE+LANDSCAPE") center/cover
+}
+
+.cta h2 {
+    font-size: clamp(2rem, 4vw, 3rem);
+    font-weight: 700
+}
+
+footer {
+    background: #151513;
+    border-top: 1px solid #AA7B4F
+}
+
+footer a {
+    color: var(--white);
+    text-decoration: none
+}
+
+footer a:hover {
+    color: var(--gold)
+}
+
+@media(max-width:767px) {
+
+    .hero,
+    .hero .container {
+        min-height: 680px
+    }
+
+    .hero h1 {
+        font-size: 3.2rem
+    }
+}
+
+@media (max-width: 991.98px) {
+    .navbar .container-fluid {
+        justify-content: flex-start !important;
+    }
+
+    .navbar .navbar-toggler {
+        margin-right: auto;
+        order: -1;
+    }
+
+    .navbar .navbar-collapse {
+        width: 100%;
+    }
+}
