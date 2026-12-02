@@ -1,4 +1,4 @@
-{% extends 'base.html' %} {% block content %} <div class="text-center">
+<div class="text-center">
 	<div class="container p-3">
 		<h1 class="text-light" style="font-family: 'Noto Sans';"><span style="font-family: 'Kings'; font-size: 120%;">Zooporo</span> Harpg</h1>
 		<p>A personal portfolio of HARPG breeds, achievements, worldbuilding, artwork, and stories.</p>
@@ -165,4 +165,4 @@
 	</footer>
 	<script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.8/dist/js/bootstrap.bundle.min.js"></script>
 </div>
-<!-- <img src="{{ url_for('static', filename='images/horses/sample.jpg') }}" alt="Sample Horse" /> --> {% endblock %}
+<!-- <img src="/static/images/horses/sample.jpg" alt="Sample Horse" /> -->
