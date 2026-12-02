@@ -1,6 +1,17 @@
-from flask import Flask, render_template
+from flask import Flask, abort, render_template
 
 app = Flask(__name__)
+
+# Breed URL slug -> display name. Each slug has a template at templates/breeds/<slug>.html.
+BREEDS = {
+    "loshenka": "Loshenka",
+    "vasteuro": "Vasteuro",
+    "arph": "American Royal Performance Horse",
+    "fionnbarr": "Fionnbarr",
+    "sharnaei": "Shar'naei",
+    "lyca": "Lyca Mustang",
+    "dc": "Dungeon Coursers",
+}
 
 @app.route("/")
 def index():
@@ -14,33 +25,11 @@ def horses():
 def staff():
     return render_template("staff.html")
 
-@app.route("/breeds/loshenka")
-def loshenka():
-    return render_template("breeds/loshenka.html")
-
-@app.route("/breeds/vasteuro")
-def vasteuro():
-    return render_template("breeds/vasteuro.html")  
-
-@app.route("/breed/arph")
-def arph():
-    return render_template("breeds/arph.html")
-
-@app.route("/breed/fionnbarr")
-def fionnbarr():
-    return render_template("breeds/fionnbarr.html")
-
-@app.route("/breed/lyca")
-def lyca():
-    return render_template("breeds/lyca.html")  
-
-@app.route("/breed/dc")
-def dc():
-    return render_template("breeds/dc.html")
-
-@app.route("/breed/sharnaei")
-def sharnaei():
-    return render_template("breeds/sharnaei.html")
+@app.route("/breeds/<slug>")
+def breed(slug):
+    if slug not in BREEDS:
+        abort(404)
+    return render_template(f"breeds/{slug}.html", breed_name=BREEDS[slug])
 
 if __name__ == "__main__":
     app.run(debug=True)

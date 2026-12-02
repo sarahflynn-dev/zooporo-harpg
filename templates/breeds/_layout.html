@@ -1,0 +1,89 @@
+{% extends 'base.html' %}
+{% block title %}{{ breed_name }}: ZHARPG{% endblock %}
+{% block content %}
+<header class="breed-hero text-center">
+	<div class="container py-5">
+		<div class="eyebrow mb-3">ZOOPORO HARPG • BREEDS</div>
+		<h1 class="breed-title mb-3">{{ breed_name }}</h1>
+		<p class="lead mx-auto mb-0" style="max-width:720px">{% block tagline %}A short tagline for this breed.{% endblock %}</p>
+	</div>
+</header>
+
+<section class="features">
+	<div class="container-fluid px-4 px-lg-5">
+		<div class="row py-4 text-center">
+			<div class="col-md-4 p-3">
+				<div class="icon">✦</div>
+				<h3 class="h6 fw-bold mt-3">STATUS</h3>
+				<p class="small opacity-75 mb-0">{% block status %}Open / Closed / Semi-open{% endblock %}</p>
+			</div>
+			<div class="col-md-4 p-3">
+				<div class="icon">❧</div>
+				<h3 class="h6 fw-bold mt-3">WORLD</h3>
+				<p class="small opacity-75 mb-0">{% block world %}Setting or game this breed belongs to{% endblock %}</p>
+			</div>
+			<div class="col-md-4 p-3">
+				<div class="icon">☆</div>
+				<h3 class="h6 fw-bold mt-3">CREATED</h3>
+				<p class="small opacity-75 mb-0">{% block created %}Year founded{% endblock %}</p>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="paper py-5">
+	<div class="container">
+		<div class="row g-5">
+			<div class="col-lg-7">
+				<h2 class="section-title h3">Overview</h2>
+				<div class="rule mb-3"></div>
+				<div class="lh-lg mb-5">{% block overview %}<p>Describe the breed at a glance: what it is, what it is known for, and how it is used.</p>{% endblock %}</div>
+
+				<h2 class="section-title h3">History &amp; Origins</h2>
+				<div class="rule mb-3"></div>
+				<div class="lh-lg mb-5">{% block history %}<p>Tell the story of how the breed came to be, in-world and out.</p>{% endblock %}</div>
+
+				<h2 class="section-title h3">Temperament</h2>
+				<div class="rule mb-3"></div>
+				<div class="lh-lg">{% block temperament %}<p>Typical personality and behaviour.</p>{% endblock %}</div>
+			</div>
+			<div class="col-lg-5">
+				<aside class="profile p-4">
+					<h2 class="profile-name mb-3">Breed Standard</h2>
+					<div class="meta">{% block standard %}
+						<b>Height:</b> —<br />
+						<b>Build:</b> —<br />
+						<b>Colors:</b> —<br />
+						<b>Markings:</b> —<br />
+						<b>Disciplines:</b> —
+					{% endblock %}</div>
+				</aside>
+			</div>
+		</div>
+	</div>
+</section>
+
+<section class="paper py-5 border-top" style="border-color:#AA7B4F !important">
+	<div class="container-fluid px-4 px-lg-5">
+		<div class="d-flex align-items-center gap-4 mb-5">
+			<div class="rule flex-grow-1"></div>
+			<h2 class="section-title h2 mb-0">Gallery</h2>
+			<div class="rule flex-grow-1"></div>
+		</div>
+		<div class="row g-4">
+			{% block gallery %}
+			{% for label in ["REFERENCE", "COAT CHART", "FEATURED HORSE"] %}
+			<div class="col-md-6 col-xl-4">
+				<article class="card art-card h-100">
+					<img class="art card-img-top" src="https://placehold.co/900x950/424F34/E7E6E2?text={{ label | replace(' ', '+') }}" alt="{{ breed_name }} {{ label | lower }} placeholder" />
+					<div class="card-body text-center p-4">
+						<h3 class="h5 fw-bold mb-0">{{ label }}</h3>
+					</div>
+				</article>
+			</div>
+			{% endfor %}
+			{% endblock %}
+		</div>
+	</div>
+</section>
+{% endblock %}
