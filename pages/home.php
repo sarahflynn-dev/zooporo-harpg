@@ -5,6 +5,19 @@ $latestArt = db()->query('SELECT id, title, image, thumb, image_url, literature 
 $hero = featured_hero();
 // Three horses picked at random on each visit for the Horse Profiles section.
 $featuredHorses = db()->query('SELECT id, horse_id, name, breed, sex, personality FROM characters ORDER BY RANDOM() LIMIT 3')->fetchAll();
+// The collage beside them: a random horse with a picture (one that appears in the gallery if any
+// does), its Horse ID on the stamp, and a random gallery piece it's linked to on the card.
+$collageHorse = db()->query("SELECT c.id, c.horse_id, c.name, c.image, c.thumb FROM characters c
+    WHERE c.image IS NOT NULL
+    ORDER BY EXISTS (SELECT 1 FROM artwork_subjects s WHERE s.subject_type = 'horses' AND s.subject_id = c.id) DESC, RANDOM()
+    LIMIT 1")->fetch();
+$collageWork = null;
+if ($collageHorse) {
+    $works = works_for('horses', $collageHorse['id']);
+    $withImage = array_values(array_filter($works, fn($w) => artwork_card_image($w)));
+    $pool = $withImage ?: $works; // prefer pieces with a picture
+    $collageWork = $pool ? $pool[array_rand($pool)] : null;
+}
 ?>
 <section id="home" class="hero">
 	<div class="row align-items-center g-4">
@@ -15,12 +28,9 @@ $featuredHorses = db()->query('SELECT id, horse_id, name, breed, sex, personalit
 			<h1 class="display hero-title mb-0">Zooporo</h1>
 			<div class="hero-sub">HARPG</div>
 			<p class="hero-tagline">
-				Digital horse art.<br />
-				Breeds, stories, and lore.<br />
-				A home for <em>every critter</em><br />
-				<em>I've made.</em>
+				Hi! I'm Sayjay! I'm a 26 year old HARPG player. This site displays my breed collection, characters, and stables.
 			</p>
-			<a class="hero-cta link-arrow caps" href="/gallery">View the gallery</a>
+			<a class="hero-cta link-arrow caps" href="/gallery">Artwork</a>
 		</div>
 		<div class="col-lg-5">
 			<div class="hero-figure">
@@ -55,7 +65,7 @@ $featuredHorses = db()->query('SELECT id, horse_id, name, breed, sex, personalit
 	<div class="row g-4 align-items-center">
 		<div class="col-lg-3">
 			<h2 class="display showcase-title mb-4">Gallery</h2>
-			<div class="fs-4 mb-4" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></div>
+			<div class="fs-4 mb-4 text-center" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></div>
 			<div class="caps dot-list"><span>Art</span><span>Story</span><span>Horses</span></div>
 		</div>
 		<div class="col-lg-9">
@@ -72,9 +82,7 @@ $featuredHorses = db()->query('SELECT id, horse_id, name, breed, sex, personalit
 				<?php endif ?>
 				<div class="col-6 col-md-3">
 					<a class="showcase-card artwork-card" href="/gallery">
-						<div class="arch"><div class="arch-text"><span class="arch-mark" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></span><span>Full gallery</span></div></div>
-						<h3>Full Gallery</h3>
-						<span class="link-arrow caps">View all</span>
+						<div class="arch"><div class="arch-text"><span class="arch-mark" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></span><span class="arch-btn caps">Full Gallery <span aria-hidden="true">&rarr;</span></span></div></div>
 					</a>
 				</div>
 			</div>
@@ -86,16 +94,30 @@ $featuredHorses = db()->query('SELECT id, horse_id, name, breed, sex, personalit
 	<div class="row g-5 align-items-center">
 		<div class="col-lg-4">
 			<div class="collage">
-				<img class="photo" src="https://placehold.co/700x600/3B4436/E8E3D6?text=WOODLAND" alt="Woodland placeholder" />
-				<img class="postage" src="https://placehold.co/300x400/A08660/23261B?text=26" alt="" />
-				<img class="tape-card" src="https://placehold.co/300x400/DDD6C5/4A4D3E?text=SKETCH" alt="" />
+				<?php if ($collageHorse): ?>
+					<a class="photo-link" href="/horses/<?= $collageHorse['id'] ?>" title="<?= e($collageHorse['name']) ?>">
+						<img class="photo" src="<?= e(character_thumb_url($collageHorse)) ?>" alt="<?= e($collageHorse['name']) ?>" />
+					</a>
+					<a class="postage" href="/horses/<?= $collageHorse['id'] ?>" aria-label="Horse ID of <?= e($collageHorse['name']) ?>">
+						<span><?= e($collageHorse['horse_id'] ?: str_pad((string) $collageHorse['id'], 2, '0', STR_PAD_LEFT)) ?></span>
+					</a>
+					<?php if ($collageWork): ?>
+						<?php $workImage = artwork_card_image($collageWork); ?>
+						<a class="tape-card" href="/gallery/<?= $collageWork['id'] ?>" title="<?= e($collageWork['title']) ?>">
+							<?php if ($workImage): ?>
+								<img src="<?= e($workImage) ?>" alt="<?= e($collageWork['title']) ?>" <?= $collageWork['image'] ? '' : 'referrerpolicy="no-referrer"' ?> />
+							<?php else: ?>
+								<span><?= e($collageWork['title']) ?></span>
+							<?php endif ?>
+						</a>
+					<?php endif ?>
+				<?php else: ?>
+					<div class="photo photo-empty"><span>No horses yet</span></div>
+				<?php endif ?>
 			</div>
 		</div>
-		<div class="col-md-5 col-lg-3">
-			<h2 class="display journal-title mb-3">Horse<br />Profiles</h2>
-			<p class="journal-sub mb-0">Stories behind<br />the <em>horses.</em></p>
-		</div>
-		<div class="col-md-7 col-lg-5">
+		<div class="col-lg-8">
+			<h2 class="visually-hidden">Horse profiles</h2>
 			<div class="row g-0">
 				<?php if (!$featuredHorses): ?>
 					<div class="col-12">
@@ -111,10 +133,16 @@ $featuredHorses = db()->query('SELECT id, horse_id, name, breed, sex, personalit
 							<?php // The owner's Horse ID if set, otherwise the site's own number for the horse. ?>
 							<div class="entry-num"><?= e($h['horse_id'] ?? sprintf('%02d', $h['id'])) ?></div>
 							<h3><?= e($h['name']) ?></h3>
-							<div class="caps">
-								<?= e(trim((BREEDS[$h['breed']] ?? $h['breed']) . ' ' . mb_strtolower((string) $h['sex']))) ?>
-								<?php if ($h['personality']): ?><br /><?= e(mb_strimwidth(preg_replace('/\s+/', ' ', $h['personality']), 0, 70, '…')) ?><?php endif ?>
+							<?php $facts = array_filter([BREEDS[$h['breed']] ?? $h['breed'], $h['sex']]); ?>
+							<div class="caps entry-facts">
+								<?php foreach (array_values($facts) as $i => $fact): ?>
+									<span><?php if ($i): ?><i class="icon-badge entry-sep" aria-hidden="true"></i><?php endif ?><?= e($fact) ?></span>
+								<?php endforeach ?>
 							</div>
+							<?php if ($h['personality']): ?>
+								<div class="caps entry-personality"><?= e(mb_strimwidth(preg_replace('/\s+/', ' ', $h['personality']), 0, 70, '…')) ?></div>
+							<?php endif ?>
+							<hr class="entry-divider" />
 							<a class="link-arrow caps" href="/horses/<?= (int) $h['id'] ?>">Read more</a>
 						</article>
 					</div>

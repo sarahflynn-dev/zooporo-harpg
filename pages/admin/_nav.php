@@ -4,4 +4,5 @@
 	<a href="/admin/log" class="<?= $path === '/admin/log' ? 'active' : '' ?>">Audit log</a>
 	<a href="/admin/banner" class="<?= $path === '/admin/banner' ? 'active' : '' ?>">Banner</a>
 	<a href="/admin/featured" class="<?= $path === '/admin/featured' ? 'active' : '' ?>">Featured</a>
+	<a href="/admin/background" class="<?= $path === '/admin/background' ? 'active' : '' ?>">Background</a>
 </nav>

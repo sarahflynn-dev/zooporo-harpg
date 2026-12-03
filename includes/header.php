@@ -17,6 +17,10 @@ $banner = site_banner($current);
 	<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 	<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;1,400&family=Jost:wght@300;400;500&display=swap" rel="stylesheet">
 	<link rel="stylesheet" href="/static/css/style.css" />
+	<?php if ($bgCss = site_background_css()): ?>
+		<?php // Chosen at /admin/background; colors are validated and the URL escaped in site_background_css(). ?>
+		<style>body { <?= $bgCss ?> }</style>
+	<?php endif ?>
 </head>
 
 <body>

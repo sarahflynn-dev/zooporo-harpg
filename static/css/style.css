@@ -178,8 +178,9 @@ main { min-height: 50vh }
 .hero-sub::after { content: ""; width: 60px; height: 1px; background: var(--ink-soft) }
 
 .hero-tagline {
-    font-size: 1.6rem;
-    line-height: 1.25;
+    font-size: 1.35rem;
+    line-height: 1.4;
+    max-width: 32rem;
     margin-left: 2.5rem;
     margin-bottom: 2.5rem;
 }
@@ -266,34 +267,61 @@ main { min-height: 50vh }
 .dot-list span + span::before { content: "•"; margin: 0 .8rem }
 
 /* ---------- Profiles ("journal") section ---------- */
-.journal { padding: 4.5rem 2.5rem }
+.journal { padding: 3.5rem 2.5rem; margin: 2.5rem; border: 1.5px solid rgba(35, 38, 27, .4); border-radius: 18px }
+@media (max-width: 575.98px) { .journal { margin: 1.25rem; padding: 2.5rem 1.5rem } }
 
 .collage { position: relative; padding: 2rem 2rem 2rem 0 }
 .collage .photo { aspect-ratio: 4 / 3.4; object-fit: cover; width: 100%; box-shadow: 0 10px 24px rgba(0, 0, 0, .25) }
 
+.collage .photo-link { display: block }
+.collage .photo-link:hover .photo { filter: brightness(1.05) }
+.collage .photo-empty { display: flex; align-items: center; justify-content: center; background: var(--moss); color: var(--paper);
+    font-family: var(--sans); text-transform: uppercase; letter-spacing: .14em; font-size: .8rem }
+
+/* The gallery piece card, tilted over the photo's corner */
 .collage .tape-card {
     position: absolute;
     right: 0;
     bottom: 0;
     width: 32%;
     aspect-ratio: 3 / 4;
-    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--paper-2);
     border: 6px solid var(--paper-2);
     box-shadow: 0 8px 18px rgba(0, 0, 0, .25);
     transform: rotate(6deg);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform .25s ease, box-shadow .25s ease;
 }
+.collage .tape-card img { width: 100%; height: 100%; object-fit: cover }
+.collage .tape-card span { font-family: var(--serif); font-size: .95rem; line-height: 1.15; text-align: center; padding: .4rem }
+.collage .tape-card:hover { transform: rotate(3deg) translateY(-4px); box-shadow: 0 14px 26px rgba(0, 0, 0, .3) }
 
+/* The stamp with the horse's ID */
 .collage .postage {
     position: absolute;
     left: -14px;
     top: 0;
     width: 22%;
     aspect-ratio: 3 / 4;
-    object-fit: cover;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #A08660;
+    color: var(--ink);
     border: 5px dotted var(--paper);
     outline: 1px solid var(--line-dark);
     transform: rotate(-6deg);
+    text-decoration: none;
+    transition: transform .25s ease;
 }
+.collage .postage span { font-family: var(--sans); font-weight: 500; font-size: clamp(.8rem, 1.6vw, 1.35rem); letter-spacing: .02em;
+    max-width: 100%; padding: 0 .2rem; overflow-wrap: anywhere; text-align: center; line-height: 1.1 }
+.collage .postage:hover { transform: rotate(-2deg) translateY(-3px) }
 
 .journal-title { font-size: clamp(2.8rem, 5vw, 3.6rem) }
 .journal-sub { font-size: 1.6rem; line-height: 1.2 }
@@ -302,7 +330,12 @@ main { min-height: 50vh }
 .entry-num { font-family: var(--sans); font-size: .85rem; color: var(--ink-soft) }
 .entry h3 { font-size: 1.3rem; font-weight: 500; line-height: 1.15; margin: .9rem 0 1.2rem }
 .entry .caps { font-size: .62rem; line-height: 1.7; color: var(--ink-soft) }
-.entry .link-arrow { font-size: .62rem; margin-top: 1.2rem; border: 0 }
+.entry .link-arrow { font-size: .62rem; margin-top: 0; border: 0 }
+.entry-facts { display: flex; flex-wrap: wrap; align-items: center; column-gap: .55rem }
+.entry-facts span { white-space: nowrap }
+.entry-sep { font-size: .55rem; opacity: .55; margin-right: .55rem; vertical-align: -.05em }
+.entry-personality { margin-top: .35rem }
+.entry-divider { border: 0; border-top: 1px solid var(--line-dark); opacity: 1; margin: 1rem 0 1rem; width: 2.5rem }
 
 /* ---------- Footer ---------- */
 footer { padding: 4rem 2.5rem 1.5rem }
@@ -694,3 +727,17 @@ a.fig-label:hover { transform: rotate(-2deg) translateY(-3px); box-shadow: 0 12p
 /* Breed pages: the description (framed like a horse's story) and its editor */
 .breed-description { margin-bottom: 1rem }
 .breed-description-form .rich-area { min-height: 26rem }
+
+/* Admin background page */
+.bg-form { max-width: 1000px }
+.bg-types { flex-wrap: wrap; gap: .6rem 1.4rem }
+.bg-form .form-control-color { width: 4.5rem; height: 2.6rem; padding: .25rem; border-radius: 8px }
+.bg-preview { position: relative; aspect-ratio: 16 / 10; border: 1px solid var(--line-dark); border-radius: 10px; overflow: hidden }
+.bg-preview-paper { position: absolute; inset: 0 22%; background: var(--paper); box-shadow: 0 0 24px rgba(0, 0, 0, .45) }
+
+/* Home gallery row: the "Full Gallery →" button inside the last arch */
+.arch-btn { display: inline-flex; align-items: center; gap: .6rem; font-family: var(--sans); font-size: .7rem; font-weight: 500;
+    letter-spacing: .14em; white-space: nowrap; padding: .65rem 1rem; border: 1px solid currentColor; border-radius: 999px;
+    transition: background .25s ease, color .25s ease, border-color .25s ease }
+.arch-btn span { font-size: 1rem; line-height: 1; letter-spacing: 0 }
+.showcase-card:hover .arch-btn { background: var(--paper); border-color: var(--paper); color: var(--olive-2) }

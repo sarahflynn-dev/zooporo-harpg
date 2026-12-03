@@ -89,3 +89,53 @@ function featured_hero(): ?array
         'caption' => $h['show_name'],
     ];
 }
+
+// ---------- Page background (the backdrop around the paper frame) ----------
+// bg_type: default (the theme's forest backdrop) | color | gradient | image.
+
+const BG_DIRECTIONS = ['to bottom' => 'Top to bottom', 'to right' => 'Left to right', '135deg' => 'Diagonal', 'radial' => 'From the center out'];
+const BG_FITS = ['cover' => 'Fill the screen', 'contain' => 'Fit the whole image', 'tile' => 'Tile (repeat)'];
+
+function valid_hex_color(?string $color): bool
+{
+    return (bool) preg_match('/^#[0-9a-f]{6}$/i', (string) $color);
+}
+
+/** A URL made safe to put inside CSS url("…") in a <style> tag. */
+function css_url(string $url): string
+{
+    return strtr($url, ['"' => '%22', "'" => '%27', '\\' => '%5C', '(' => '%28', ')' => '%29', '<' => '%3C', '>' => '%3E',
+        ' ' => '%20', "\n" => '', "\r" => '', "\t" => '']);
+}
+
+/** CSS for the body background chosen at /admin/background, or null for the theme's default. */
+function site_background_css(): ?string
+{
+    $type = setting('bg_type', 'default');
+    $color = valid_hex_color(setting('bg_color')) ? setting('bg_color') : '#2B2F1E';
+    if ($type === 'color') {
+        return "background: $color";
+    }
+    if ($type === 'gradient') {
+        $color2 = valid_hex_color(setting('bg_color2')) ? setting('bg_color2') : '#424F34';
+        $direction = setting('bg_direction', 'to bottom');
+        $gradient = $direction === 'radial'
+            ? "radial-gradient(circle at center, $color, $color2)"
+            : 'linear-gradient(' . (isset(BG_DIRECTIONS[$direction]) ? $direction : 'to bottom') . ", $color, $color2)";
+        return "background: $gradient fixed; background-color: $color";
+    }
+    if ($type === 'image') {
+        $image = setting('bg_image');
+        $src = $image ? character_image_url($image) : setting('bg_image_url');
+        if (!$src) return null;
+        $fit = setting('bg_fit', 'cover');
+        $layout = match ($fit) {
+            'contain' => 'center / contain no-repeat',
+            'tile' => 'top left / auto repeat',
+            default => 'center / cover no-repeat',
+        };
+        $attach = setting('bg_fixed') ? ' fixed' : '';
+        return "background: url(\"" . css_url($src) . "\") $layout$attach; background-color: $color";
+    }
+    return null;
+}

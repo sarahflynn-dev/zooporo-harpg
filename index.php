@@ -67,6 +67,7 @@ $routes = [
     '#^/admin/log$#' => 'admin/log',
     '#^/admin/banner$#' => 'admin/banner',
     '#^/admin/featured$#' => 'admin/featured',
+    '#^/admin/background$#' => 'admin/background',
     '#^/account$#' => 'account/index',
     '#^/account/discord(?:/(callback|disconnect))?$#' => 'account/discord',
     '#^/gallery$#' => 'gallery/index',
