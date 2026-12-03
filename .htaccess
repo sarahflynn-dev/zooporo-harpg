@@ -1,0 +1,9 @@
+RewriteEngine On
+
+# Never serve the database, code folders, or PHP files other than index.php by URL.
+RewriteRule ^(data|includes|pages|bin)(/|$) - [F,L]
+RewriteCond %{REQUEST_URI} !^/index\.php$
+RewriteRule \.php$ - [F,L]
+
+RewriteCond %{REQUEST_FILENAME} !-f
+RewriteRule ^ index.php [L,QSA]

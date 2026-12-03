@@ -1,0 +1,176 @@
+<?php
+// Handles both /horses/new and /horses/{id}/edit.
+// Image + thumbnail handling is shared with stables, handlers and pets: includes/image_fields.php.
+$user = require_approved();
+$editing = isset($params[0]);
+
+$c = ['name' => '', 'horse_id' => '', 'show_name' => '', 'stable_id' => null, 'breed' => '', 'sex' => '', 'age' => '', 'coat' => '', 'genotype' => '',
+      'personality' => '', 'story' => '', 'image' => null, 'thumb' => null, 'thumb_source' => null, 'thumb_crop' => null];
+if ($editing) {
+    $stmt = db()->prepare('SELECT * FROM characters WHERE id = ? AND user_id = ?');
+    $stmt->execute([$params[0], $user['id']]);
+    $c = $stmt->fetch() ?: not_found();
+}
+$saved = $c; // the row as stored, for cleaning up replaced files
+$links = $editing ? load_links($c['id']) : [];
+$stables = user_stables($user['id']);
+if (!$editing && isset($_GET['stable'])) {
+    $c['stable_id'] = parse_stable_choice($_GET['stable'], $stables)[0]; // "Add a horse" from a stable page
+}
+
+$errors = [];
+if ($_SERVER['REQUEST_METHOD'] === 'POST') {
+    csrf_check();
+    $limits = ['name' => 80, 'show_name' => 120, 'age' => 40, 'coat' => 200, 'genotype' => 300, 'personality' => 2000, 'story' => 20000];
+    $labels = ['coat' => 'Phenotype', 'show_name' => 'Show name']; // the coat column is labeled Phenotype
+    foreach (['name', 'show_name', 'breed', 'sex', 'age', 'coat', 'genotype', 'personality', 'story'] as $field) {
+        $c[$field] = trim((string) ($_POST[$field] ?? ''));
+        if (isset($limits[$field]) && mb_strlen($c[$field]) > $limits[$field]) {
+            $errors[] = ($labels[$field] ?? ucfirst($field)) . " can be at most {$limits[$field]} characters.";
+        }
+    }
+    [$c['stable_id'], $stableError] = parse_stable_choice($_POST['stable_id'] ?? '', $stables);
+    if ($stableError) $errors[] = $stableError;
+    [$links, $linkErrors] = parse_link_rows($_POST['links'] ?? []);
+    array_push($errors, ...$linkErrors);
+    if ($c['name'] === '') $errors[] = 'Give the horse a name.';
+    $c['horse_id'] = trim((string) ($_POST['horse_id'] ?? ''));
+    if ($c['horse_id'] !== '') {
+        if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._#-]{0,39}$/', $c['horse_id'])) {
+            $errors[] = 'The Horse ID can have up to 40 letters, numbers, dots, dashes, underscores or #, with no spaces.';
+        } else {
+            $taken = db()->prepare('SELECT name FROM characters WHERE horse_id = ? COLLATE NOCASE AND id != ?');
+            $taken->execute([$c['horse_id'], $editing ? $c['id'] : 0]);
+            if ($other = $taken->fetchColumn()) $errors[] = "The Horse ID {$c['horse_id']} is already used by $other.";
+        }
+    }
+    if (!isset(BREEDS[$c['breed']])) $errors[] = 'Choose a breed.';
+    if ($c['sex'] !== '' && !in_array($c['sex'], SEXES, true)) $errors[] = 'Choose a valid sex.';
+
+    $img = null;
+    if (!$errors) {
+        [$img, $imageErrors] = process_image_fields($saved);
+        array_push($errors, ...$imageErrors);
+    }
+
+    if (!$errors) {
+        $values = [$c['name'], $c['horse_id'] ?: null, $c['show_name'] ?: null, $c['stable_id'], $c['breed'], $c['sex'] ?: null, $c['age'] ?: null, $c['coat'] ?: null,
+                   $c['genotype'] ?: null, $c['personality'] ?: null, $c['story'] ?: null,
+                   $img['image'], $img['thumb'], $img['thumb_source'], $img['thumb_crop']];
+        if ($editing) {
+            db()->prepare('UPDATE characters SET name = ?, horse_id = ?, show_name = ?, stable_id = ?, breed = ?, sex = ?, age = ?, coat = ?, genotype = ?, personality = ?, story = ?,
+                image = ?, thumb = ?, thumb_source = ?, thumb_crop = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?')
+                ->execute([...$values, $c['id'], $user['id']]);
+            $id = $c['id'];
+        } else {
+            db()->prepare('INSERT INTO characters (name, horse_id, show_name, stable_id, breed, sex, age, coat, genotype, personality, story, image, thumb, thumb_source, thumb_crop, user_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+                ->execute([...$values, $user['id']]);
+            $id = (int) db()->lastInsertId();
+        }
+        save_links($id, $links);
+        audit($user, $editing ? 'edited' : 'added', 'horses', $id, $c['name']);
+        cleanup_image_files($saved, $img);
+
+        flash($c['name'] . ($editing ? ' was updated.' : ' was added.'));
+        redirect('/horses/' . $id);
+    }
+}
+
+$pageTitle = $editing ? 'Edit ' . $c['name'] : 'Add a horse';
+?>
+<section class="page-section">
+	<h1 class="display page-title mb-4"><?= e($pageTitle) ?></h1>
+	<?php if ($errors): ?>
+		<div class="form-error mb-4"><?php foreach ($errors as $err): ?><div><?= e($err) ?></div><?php endforeach ?></div>
+	<?php endif ?>
+	<form method="post" enctype="multipart/form-data" class="form-card">
+		<?= csrf_field() ?>
+		<div class="row g-4">
+			<div class="col-lg-7">
+				<div class="row g-3">
+					<div class="col-md-6">
+						<label class="caps form-label" for="name">Name *</label>
+						<input class="form-control" id="name" name="name" value="<?= e($c['name']) ?>" maxlength="80" required />
+					</div>
+					<div class="col-md-6">
+						<label class="caps form-label" for="horse_id">Horse ID</label>
+						<input class="form-control" id="horse_id" name="horse_id" value="<?= e($c['horse_id']) ?>" maxlength="40" placeholder="optional, e.g. 01 or ZP-0042" spellcheck="false" autocomplete="off" />
+					</div>
+					<div class="col-md-6">
+						<label class="caps form-label" for="show_name">Show name</label>
+						<input class="form-control" id="show_name" name="show_name" value="<?= e($c['show_name']) ?>" maxlength="120" placeholder="optional" />
+					</div>
+					<div class="col-md-6">
+						<label class="caps form-label" for="breed">Breed *</label>
+						<select class="form-select" id="breed" name="breed" required>
+							<option value="">Choose…</option>
+							<?php foreach (BREEDS as $slug => $label): ?>
+								<option value="<?= e($slug) ?>" <?= $slug === $c['breed'] ? 'selected' : '' ?>><?= e($label) ?></option>
+							<?php endforeach ?>
+						</select>
+					</div>
+					<div class="col-md-6">
+						<label class="caps form-label" for="stable_id">Stable</label>
+						<?= stable_select($stables, $c['stable_id'] !== null ? (int) $c['stable_id'] : null) ?>
+					</div>
+					<div class="col-md-6">
+						<label class="caps form-label" for="sex">Sex</label>
+						<select class="form-select" id="sex" name="sex">
+							<option value="">—</option>
+							<?php foreach (SEXES as $sex): ?>
+								<option <?= $sex === $c['sex'] ? 'selected' : '' ?>><?= $sex ?></option>
+							<?php endforeach ?>
+						</select>
+					</div>
+					<div class="col-md-6">
+						<label class="caps form-label" for="age">Age</label>
+						<input class="form-control" id="age" name="age" value="<?= e($c['age']) ?>" maxlength="40" placeholder="e.g. 7 years" />
+					</div>
+					<div class="col-12">
+						<label class="caps form-label" for="coat">Phenotype</label>
+						<input class="form-control" id="coat" name="coat" value="<?= e($c['coat']) ?>" maxlength="200" placeholder="e.g. Bay tobiano" />
+					</div>
+					<div class="col-12">
+						<label class="caps form-label" for="genotype">Genotype</label>
+						<div class="input-group">
+							<input class="form-control genotype" id="genotype" name="genotype" value="<?= e($c['genotype']) ?>" maxlength="300" spellcheck="false" autocomplete="off" placeholder="e.g. Ee Aa nTO" />
+							<button class="btn-icon btn-icon-input" type="button" data-copy="#genotype" title="Copy genotype" aria-label="Copy genotype"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
+						</div>
+					</div>
+					<div class="col-12">
+						<label class="caps form-label" for="personality">Personality</label>
+						<textarea class="form-control" id="personality" name="personality" rows="3" maxlength="2000"><?= e($c['personality']) ?></textarea>
+					</div>
+					<div class="col-12">
+						<label class="caps form-label" for="story">Story &amp; background</label>
+						<textarea class="form-control" id="story" name="story" rows="8" maxlength="20000"><?= e($c['story']) ?></textarea>
+					</div>
+					<div class="col-12">
+						<div class="caps form-label">Links</div>
+						<p class="form-text mt-0">External pages for this horse (Toyhouse, a gallery, a lineage page…). They show under the image.</p>
+						<div class="link-rows" data-link-rows data-max="<?= LINKS_MAX ?>">
+							<?php foreach ([...$links, ['title' => '', 'url' => '']] as $i => $link): ?>
+								<div class="link-row">
+									<input class="form-control" name="links[<?= $i ?>][title]" value="<?= e($link['title']) ?>" maxlength="80" placeholder="Title" aria-label="Link title" />
+									<input class="form-control" name="links[<?= $i ?>][url]" value="<?= e($link['url']) ?>" maxlength="500" placeholder="https://…" aria-label="Link address" inputmode="url" />
+									<button class="btn-site btn-ghost link-remove" type="button" aria-label="Remove this link">×</button>
+								</div>
+							<?php endforeach ?>
+						</div>
+						<button class="btn-site btn-sm btn-ghost mt-2 link-add" type="button">+ Add link</button>
+					</div>
+				</div>
+			</div>
+
+			<div class="col-lg-5">
+				<?php require __DIR__ . '/../_image_fields.php'; ?>
+			</div>
+		</div>
+		<div class="d-flex gap-3 mt-4">
+			<button class="btn-site" type="submit"><?= $editing ? 'Save changes' : 'Add horse' ?></button>
+			<a class="btn-site btn-ghost" href="<?= $editing ? '/horses/' . $c['id'] : '/horses' ?>">Cancel</a>
+		</div>
+	</form>
+</section>
+<script src="/static/js/horse-form.js" defer></script>

@@ -1,0 +1,8 @@
+# Database and uploads are local data, not source.
+data/*
+!data/.htaccess
+uploads/*
+!uploads/.htaccess
+
+# Local secrets
+config.php
