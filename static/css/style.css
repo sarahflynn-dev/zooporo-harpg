@@ -367,3 +367,21 @@ footer a:hover {
         width: 100%;
     }
 }
+/* Compact layout */
+.hero, .hero .container { min-height: 380px }
+.hero h1 { font-size: clamp(2rem, 4vw, 3.5rem) }
+.hero p { font-size: 1rem; line-height: 1.6 }
+.btn-forest { padding: .55rem 1.1rem; font-size: .85rem }
+.icon { font-size: 1.6rem }
+.compact-grid { max-width: 820px; margin-inline: auto }
+.art { aspect-ratio: 4/3 }
+.art-card h3 { font-size: 1rem; margin-bottom: .2rem }
+.art-card p { font-size: .85rem }
+.profile img { min-height: 160px; max-height: 200px; width: 100% }
+.profile-name { font-size: 1.15rem }
+.cta h2 { font-size: clamp(1.5rem, 3vw, 2.2rem) }
+
+@media(max-width:767px) {
+    .hero, .hero .container { min-height: 420px }
+    .hero h1 { font-size: 2.2rem }
+}
