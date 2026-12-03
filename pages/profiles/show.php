@@ -41,7 +41,7 @@ foreach ($type['fields'] as $field => $def) {
 				<img class="profile-artwork" src="<?= e(character_image_url($p['image'])) ?>" alt="<?= e($p['name']) ?>" />
 			<?php else: ?>
 				<div class="arch-outline">
-					<div class="arch character-portrait"><div class="no-image" aria-hidden="true">❦</div></div>
+					<div class="arch character-portrait"><div class="no-image" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></div></div>
 				</div>
 			<?php endif ?>
 		</div>

@@ -41,3 +41,35 @@ The Connect Discord button on `/account` uses Discord OAuth and only reads the a
 3. Copy `config.example.php` to `config.php` and fill in the client ID and secret. `config.php` is git-ignored.
 
 Toyhouse has no public login API, so the Toyhouse connection is the username the person enters, linked to their toyhou.se profile.
+
+## Deploying to DreamHost
+
+The site runs on DreamHost shared hosting as-is: Apache reads the `.htaccess` files, and the
+database is the SQLite file in `data/`, so no MySQL database is needed.
+
+1. **Pick PHP 8.4** for the domain in the DreamHost panel (Websites → Manage → PHP), and turn on
+   **SSH** for the domain's user (Websites → SFTP Users).
+2. **Upload the site** into the domain's folder (e.g. `~/harpg.zooporo.com/`) with SFTP or
+   `rsync`. Include the hidden `.htaccess` files (`/.htaccess`, `data/.htaccess`,
+   `uploads/.htaccess`). Some SFTP apps skip hidden files unless you turn that on. Don't upload your
+   local `data/zooporo.sqlite` or `uploads/horses/` unless you want to copy your local content over.
+3. **Create the database** over SSH:
+   ```
+   cd ~/harpg.zooporo.com
+   /usr/local/php84/bin/php bin/init-db.php
+   ```
+   It checks PHP and its extensions, creates `data/` and `uploads/`, creates every table, and
+   checks that the database can't be downloaded. Run it again after every upload of a new version
+   to apply new migrations; it never deletes data.
+   (If `/usr/local/php84` doesn't exist, `ls /usr/local | grep php` shows the PHP versions installed.)
+4. **Create your admin account**:
+   ```
+   /usr/local/php84/bin/php bin/user.php add <username>
+   /usr/local/php84/bin/php bin/user.php admin <username>
+   ```
+   Then log in on the site and use **Admin → Invites** to invite people.
+5. **Discord (optional):** copy `config.example.php` to `config.php` on the server, fill it in, and
+   add `https://harpg.zooporo.com/account/discord/callback` as a redirect in the Discord app.
+6. **HTTPS:** turn on the free Let's Encrypt certificate for the domain in the panel.
+
+Back up `data/zooporo.sqlite` and `uploads/horses/` together; between them they hold everything users added.

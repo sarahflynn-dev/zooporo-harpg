@@ -3,6 +3,7 @@
 $current = $path ?? '/';
 $isActive = fn(string $prefix): string => ($prefix === '/' ? $current === '/' : str_starts_with($current, $prefix)) ? ' active" aria-current="page' : '';
 $user = current_user();
+$banner = site_banner($current);
 ?>
 <!DOCTYPE html>
 <html lang="en">
@@ -32,6 +33,13 @@ $user = current_user();
 				<a href="/register">Register</a>
 			<?php endif ?>
 		</div>
+
+		<?php if ($banner): ?>
+			<?php // Full width; the height follows the image. Set by admins at /admin/banner. ?>
+			<div class="site-banner">
+				<img src="<?= e($banner['src']) ?>" alt="<?= e($banner['alt']) ?>"<?= $banner['width'] ? ' width="' . $banner['width'] . '" height="' . $banner['height'] . '"' : '' ?><?= $banner['external'] ? ' referrerpolicy="no-referrer"' : '' ?> />
+			</div>
+		<?php endif ?>
 
 		<nav class="navbar navbar-expand-lg sticky-top">
 			<div class="container-fluid px-0">
@@ -68,7 +76,7 @@ $user = current_user();
 						<li class="nav-item"><a class="nav-link<?= $isActive('/horses') ?>" href="/horses">Horses</a></li>
 						<li class="nav-item"><a class="nav-link<?= $isActive('/gallery') ?>" href="/gallery">Gallery</a></li>
 					</ul>
-					<span class="nav-star d-none d-lg-inline" aria-hidden="true">✧</span>
+					<span class="nav-star d-none d-lg-inline" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></span>
 				</div>
 			</div>
 		</nav>

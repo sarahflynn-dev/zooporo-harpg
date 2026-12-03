@@ -1,4 +1,5 @@
-// Rich text editor for gallery literature (pages/gallery/form.php), plus the image source switch.
+// Rich text editor for gallery literature (pages/gallery/form.php), plus the upload-or-link image
+// switch used by the gallery form and the admin banner page.
 // The textarea holds the HTML and is what gets posted; with JavaScript off it is shown as-is.
 // The server cleans whatever arrives (sanitize_literature in includes/gallery.php); the paste
 // cleanup here only keeps the editor tidy while typing.
@@ -162,7 +163,7 @@
     }
 
     // Image source: upload a file, or link to one.
-    const form = document.querySelector('[data-gallery-form]');
+    const form = document.querySelector('[data-image-mode-form]');
     if (form) {
         const panels = form.querySelectorAll('[data-mode-panel]');
         const showMode = () => {

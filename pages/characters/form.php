@@ -12,6 +12,8 @@ if ($editing) {
     $c = $stmt->fetch() ?: not_found();
 }
 $saved = $c; // the row as stored, for cleaning up replaced files
+// Older stories are plain text; this turns them into paragraphs for the editor.
+$c['story'] = sanitize_literature((string) $c['story']);
 $links = $editing ? load_links($c['id']) : [];
 $stables = user_stables($user['id']);
 if (!$editing && isset($_GET['stable'])) {
@@ -21,13 +23,17 @@ if (!$editing && isset($_GET['stable'])) {
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $limits = ['name' => 80, 'show_name' => 120, 'age' => 40, 'coat' => 200, 'genotype' => 300, 'personality' => 2000, 'story' => 20000];
+    $limits = ['name' => 80, 'show_name' => 120, 'age' => 40, 'coat' => 200, 'genotype' => 300, 'personality' => 2000];
     $labels = ['coat' => 'Phenotype', 'show_name' => 'Show name']; // the coat column is labeled Phenotype
-    foreach (['name', 'show_name', 'breed', 'sex', 'age', 'coat', 'genotype', 'personality', 'story'] as $field) {
+    foreach (['name', 'show_name', 'breed', 'sex', 'age', 'coat', 'genotype', 'personality'] as $field) {
         $c[$field] = trim((string) ($_POST[$field] ?? ''));
         if (isset($limits[$field]) && mb_strlen($c[$field]) > $limits[$field]) {
             $errors[] = ($labels[$field] ?? ucfirst($field)) . " can be at most {$limits[$field]} characters.";
         }
+    }
+    $c['story'] = sanitize_literature((string) ($_POST['story'] ?? ''));
+    if ($c['story'] && mb_strlen(html_entity_decode(strip_tags($c['story']), ENT_QUOTES | ENT_HTML5)) > 20000) {
+        $errors[] = 'The story can be at most 20,000 characters.';
     }
     [$c['stable_id'], $stableError] = parse_stable_choice($_POST['stable_id'] ?? '', $stables);
     if ($stableError) $errors[] = $stableError;
@@ -129,7 +135,10 @@ $pageTitle = $editing ? 'Edit ' . $c['name'] : 'Add a horse';
 					</div>
 					<div class="col-12">
 						<label class="caps form-label" for="coat">Phenotype</label>
-						<input class="form-control" id="coat" name="coat" value="<?= e($c['coat']) ?>" maxlength="200" placeholder="e.g. Bay tobiano" />
+						<div class="input-group">
+								<input class="form-control genotype" id="coat" name="coat" value="<?= e($c['coat']) ?>" maxlength="200" spellcheck="false" autocomplete="off" placeholder="e.g. Chestnut roan" />
+								<button class="btn-icon btn-icon-input" type="button" data-copy="#coat" title="Copy phenotype" aria-label="Copy phenotype"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
+							</div>
 					</div>
 					<div class="col-12">
 						<label class="caps form-label" for="genotype">Genotype</label>
@@ -144,7 +153,7 @@ $pageTitle = $editing ? 'Edit ' . $c['name'] : 'Add a horse';
 					</div>
 					<div class="col-12">
 						<label class="caps form-label" for="story">Story &amp; background</label>
-						<textarea class="form-control" id="story" name="story" rows="8" maxlength="20000"><?= e($c['story']) ?></textarea>
+						<?php $editorName = 'story'; $editorLabel = 'Story and background'; $editorValue = $c['story']; require __DIR__ . '/../_rich_editor.php'; ?>
 					</div>
 					<div class="col-12">
 						<div class="caps form-label">Links</div>
@@ -174,3 +183,4 @@ $pageTitle = $editing ? 'Edit ' . $c['name'] : 'Add a horse';
 	</form>
 </section>
 <script src="/static/js/horse-form.js" defer></script>
+<script src="/static/js/rich-editor.js" defer></script>

@@ -233,6 +233,15 @@ function db_migrate(PDO $pdo): void
         );
         CREATE INDEX artwork_links_artwork ON artwork_links(artwork_id, position);
         SQL,
+
+        // 13: site-wide settings an admin can change (e.g. the banner above the navbar), as key/value pairs.
+        <<<SQL
+        CREATE TABLE settings (
+            key        TEXT PRIMARY KEY,
+            value      TEXT,
+            updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
+        );
+        SQL,
     ];
 
     $version = (int) $pdo->query('PRAGMA user_version')->fetchColumn();

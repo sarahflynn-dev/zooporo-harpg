@@ -5,7 +5,7 @@
 			<?php if ($thumbUrl): ?>
 				<img src="<?= e($thumbUrl) ?>" alt="<?= e($name) ?>" loading="lazy" />
 			<?php else: ?>
-				<div class="no-image" aria-hidden="true">❦</div>
+				<div class="no-image" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></div>
 			<?php endif ?>
 		</div>
 		<h2><?= e($name) ?></h2>

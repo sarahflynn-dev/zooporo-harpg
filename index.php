@@ -36,6 +36,7 @@ require __DIR__ . '/includes/image_fields.php';
 require __DIR__ . '/includes/profiles.php';
 require __DIR__ . '/includes/audit.php';
 require __DIR__ . '/includes/gallery.php';
+require __DIR__ . '/includes/settings.php';
 
 // The old Staff page is now Handlers.
 if ($path === '/staff') {
@@ -64,6 +65,8 @@ $routes = [
     '#^/admin/users$#' => 'admin/users',
     '#^/admin/invites$#' => 'admin/invites',
     '#^/admin/log$#' => 'admin/log',
+    '#^/admin/banner$#' => 'admin/banner',
+    '#^/admin/featured$#' => 'admin/featured',
     '#^/account$#' => 'account/index',
     '#^/account/discord(?:/(callback|disconnect))?$#' => 'account/discord',
     '#^/gallery$#' => 'gallery/index',

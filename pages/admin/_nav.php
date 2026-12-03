@@ -2,4 +2,6 @@
 	<a href="/admin/invites" class="<?= $path === '/admin/invites' ? 'active' : '' ?>">Invites</a>
 	<a href="/admin/users" class="<?= $path === '/admin/users' ? 'active' : '' ?>">Accounts</a>
 	<a href="/admin/log" class="<?= $path === '/admin/log' ? 'active' : '' ?>">Audit log</a>
+	<a href="/admin/banner" class="<?= $path === '/admin/banner' ? 'active' : '' ?>">Banner</a>
+	<a href="/admin/featured" class="<?= $path === '/admin/featured' ? 'active' : '' ?>">Featured</a>
 </nav>

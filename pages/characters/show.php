@@ -11,7 +11,6 @@ $facts = array_filter([
     'Stable' => $c['stable_name'],
     'Sex' => $c['sex'],
     'Age' => $c['age'],
-    'Phenotype' => $c['coat'],
 ], fn($v) => $v !== null && $v !== '');
 $links = load_links($c['id']);
 ?>
@@ -24,7 +23,7 @@ $links = load_links($c['id']);
 				<img class="profile-artwork" src="<?= e(character_image_url($c['image'])) ?>" alt="<?= e($c['name']) ?>" />
 			<?php else: ?>
 				<div class="arch-outline">
-					<div class="arch character-portrait"><div class="no-image" aria-hidden="true">❦</div></div>
+					<div class="arch character-portrait"><div class="no-image" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></div></div>
 				</div>
 			<?php endif ?>
 			<?php if ($links): ?>
@@ -45,20 +44,28 @@ $links = load_links($c['id']);
 					<dd><?= $label === 'Stable' ? '<a href="/stables/' . (int) $c['stable_id'] . '">' . e($value) . '</a>' : e($value) ?></dd>
 				<?php endforeach ?>
 			</dl>
-			<?php if ($c['genotype']): ?>
-				<h2 class="caps mt-4 mb-2">Genotype</h2>
-				<div class="genotype-box">
-					<code id="genotype"><?= e($c['genotype']) ?></code>
-					<button class="btn-icon" type="button" data-copy="#genotype" title="Copy genotype" aria-label="Copy genotype"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
-				</div>
+			<?php if ($c['genotype'] || $c['coat']): ?>
+				<?php // Phenotype, then genotype, one row each with its own copy button. ?>
+				<table class="genetics mt-4">
+					<tbody>
+						<?php foreach (['phenotype' => ['Phenotype', $c['coat']], 'genotype' => ['Genotype', $c['genotype']]] as $key => [$label, $value]): ?>
+							<?php if (!$value) continue; ?>
+							<tr>
+								<th class="caps" scope="row"><?= $label ?></th>
+								<td>
+									<div class="genetics-cell">
+										<code id="<?= $key ?>"><?= e($value) ?></code>
+										<button class="btn-icon" type="button" data-copy="#<?= $key ?>" title="Copy <?= strtolower($label) ?>" aria-label="Copy <?= strtolower($label) ?>"><svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"><rect x="8.5" y="8.5" width="11" height="11" rx="1.5"/><path d="M15.5 8.5V6a1.5 1.5 0 0 0-1.5-1.5H6A1.5 1.5 0 0 0 4.5 6v8A1.5 1.5 0 0 0 6 15.5h2.5"/></svg></button>
+									</div>
+								</td>
+							</tr>
+						<?php endforeach ?>
+					</tbody>
+				</table>
 			<?php endif ?>
 			<?php if ($c['personality']): ?>
 				<h2 class="caps mt-4 mb-2">Personality</h2>
 				<p><?= nl2br(e($c['personality'])) ?></p>
-			<?php endif ?>
-			<?php if ($c['story']): ?>
-				<h2 class="caps mt-4 mb-2">Story</h2>
-				<div class="story"><?= nl2br(e($c['story'])) ?></div>
 			<?php endif ?>
 			</div>
 			<?php if ($canEdit): ?>
@@ -72,5 +79,12 @@ $links = load_links($c['id']);
 			<?php endif ?>
 		</div>
 	</div>
+	<?php if ($c['story']): ?>
+		<?php // Full width below the image and details. sanitize_literature() also turns older plain-text stories into paragraphs. ?>
+		<div class="story-section mt-5">
+			<h2 class="caps story-heading">Story</h2>
+			<div class="story literature"><?= sanitize_literature($c['story']) ?></div>
+		</div>
+	<?php endif ?>
 	<?php render_works('horses', (int) $c['id']); ?>
 </section>

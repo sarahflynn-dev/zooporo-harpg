@@ -126,7 +126,7 @@ function artwork_card(array $a, string $class = 'col-6 col-md-4 col-lg-3', bool 
 				<?php if ($img): ?>
 					<img src="<?= e($img) ?>" alt="<?= e($a['title']) ?>" loading="lazy"<?= $external ? ' referrerpolicy="no-referrer"' : '' ?> />
 				<?php else: ?>
-					<div class="arch-text"><span class="arch-mark" aria-hidden="true">❦</span><span><?= e($a['title']) ?></span></div>
+					<div class="arch-text"><span class="arch-mark" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></span><span><?= e($a['title']) ?></span></div>
 				<?php endif ?>
 			</div>
 			<<?= $showcase ? 'h3' : 'h2' ?>><?= e($a['title']) ?></<?= $showcase ? 'h3' : 'h2' ?>>
