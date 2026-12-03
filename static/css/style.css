@@ -690,3 +690,7 @@ a.fig-label:hover { transform: rotate(-2deg) translateY(-3px); box-shadow: 0 12p
     .story-section { padding: 1.4rem 1.2rem }
     .story-section .story-heading { margin: -1.4rem -1.2rem 1.4rem; padding: .9rem 1.2rem }
 }
+
+/* Breed pages: the description (framed like a horse's story) and its editor */
+.breed-description { margin-bottom: 1rem }
+.breed-description-form .rich-area { min-height: 26rem }
