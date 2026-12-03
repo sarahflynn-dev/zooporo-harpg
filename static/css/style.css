@@ -267,11 +267,11 @@ main { min-height: 50vh }
 .dot-list span + span::before { content: "•"; margin: 0 .8rem }
 
 /* ---------- Profiles ("journal") section ---------- */
-.journal { padding: 3.5rem 2.5rem; margin: 2.5rem; border: 1.5px solid rgba(35, 38, 27, .4); border-radius: 18px }
-@media (max-width: 575.98px) { .journal { margin: 1.25rem; padding: 2.5rem 1.5rem } }
+.journal { padding: 4.5rem 2.5rem }
 
 .collage { position: relative; padding: 2rem 2rem 2rem 0 }
-.collage .photo { aspect-ratio: 4 / 3.4; object-fit: cover; width: 100%; box-shadow: 0 10px 24px rgba(0, 0, 0, .25) }
+.collage .photo { aspect-ratio: 4 / 3.4; object-fit: cover; width: 100%; border: 1.5px solid rgba(35, 38, 27, .4); border-radius: 18px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .25) }
 
 .collage .photo-link { display: block }
 .collage .photo-link:hover .photo { filter: brightness(1.05) }
