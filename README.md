@@ -72,4 +72,49 @@ database is the SQLite file in `data/`, so no MySQL database is needed.
    add `https://harpg.zooporo.com/account/discord/callback` as a redirect in the Discord app.
 6. **HTTPS:** turn on the free Let's Encrypt certificate for the domain in the panel.
 
+### Updating the site with `git push`
+
+Instead of uploading by hand, you can push to a bare repository on the server; a hook copies the
+files into the domain's folder and runs `bin/init-db.php`. `data/`, `uploads/` and `config.php`
+aren't tracked, so a push never touches the database, uploaded images or your settings.
+
+1. **SSH key** (once, on your computer, so pushes don't ask for a password):
+   ```
+   ssh-keygen -t ed25519
+   type $env:USERPROFILE\.ssh\id_ed25519.pub | ssh USER@HOST "mkdir -p ~/.ssh && chmod 700 ~/.ssh && cat >> ~/.ssh/authorized_keys && chmod 600 ~/.ssh/authorized_keys"
+   ```
+   (The second line is PowerShell; on macOS/Linux use `ssh-copy-id USER@HOST`.)
+2. **Repository and hook** (once, on the server over SSH):
+   ```
+   mkdir -p ~/repos/harpg.git && cd ~/repos/harpg.git && git init --bare
+   cat > hooks/post-receive <<'HOOK'
+   #!/bin/sh
+   TARGET="$HOME/harpg.zooporo.com"
+   BRANCH="php-site"
+   while read old new ref; do
+     if [ "$ref" = "refs/heads/$BRANCH" ]; then
+       mkdir -p "$TARGET"
+       git --work-tree="$TARGET" --git-dir="$HOME/repos/harpg.git" checkout -f "$BRANCH"
+       cd "$TARGET" && /usr/local/php84/bin/php bin/init-db.php
+     fi
+   done
+   HOOK
+   chmod +x hooks/post-receive
+   ```
+   Change `TARGET` if the domain's folder is named differently (`ls ~` lists them).
+3. **Remote** (once, on your computer):
+   ```
+   git remote add dreamhost USER@HOST:repos/harpg.git
+   ```
+4. **Deploy** whenever you want the live site updated:
+   ```
+   git push dreamhost php-site
+   ```
+   The push output includes what `init-db.php` reports.
+
+`USER` is the domain's SSH user and `HOST` the domain (or the server name shown in the panel). Only
+committed work is deployed. The live database starts empty: create your admin account (step 4
+above), or upload `data/zooporo.sqlite` and `uploads/horses/` once by SFTP to copy your local
+content over.
+
 Back up `data/zooporo.sqlite` and `uploads/horses/` together; between them they hold everything users added.
