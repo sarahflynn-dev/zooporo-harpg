@@ -6,3 +6,10 @@ uploads/*
 
 # Local secrets
 config.php
+
+# SSH keys (never commit these; keep them in ~/.ssh)
+*.ppk
+*.pem
+harpgpub
+id_rsa*
+id_ed25519*
