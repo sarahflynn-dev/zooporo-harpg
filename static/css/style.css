@@ -135,7 +135,10 @@ a { color: inherit }
 .navbar .dropdown-item:hover { background: var(--paper-2); color: var(--moss) }
 .navbar .dropdown-divider { border-color: var(--line-dark) }
 
-.nav-star { font-size: 1.3rem; color: var(--ink) }
+/* The logo mark (site_logo_svg()) in the navbar and footer; both link home */
+.site-logo { display: block; height: 1em; width: auto }
+.nav-star { font-size: 1.6rem; color: var(--ink); line-height: 1; transition: color .2s ease, transform .2s ease }
+.nav-star:hover { color: var(--moss); transform: translateY(-1px) }
 
 .navbar-toggler { border: 1px solid var(--line-dark) !important; border-radius: 0 }
 .navbar-toggler:focus { box-shadow: none }
@@ -305,23 +308,30 @@ main { min-height: 50vh }
 .collage .postage {
     position: absolute;
     left: -14px;
-    top: 0;
-    width: 22%;
-    aspect-ratio: 3 / 4;
+    top: .4rem;
+    width: 36%;
+    aspect-ratio: 100 / 65;
     display: flex;
     align-items: center;
-    justify-content: center;
-    background: #A08660;
     color: var(--ink);
-    border: 5px dotted var(--paper);
-    outline: 1px solid var(--line-dark);
-    transform: rotate(-6deg);
     text-decoration: none;
+    container-type: inline-size;
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .22));
+    transform: rotate(-6deg);
     transition: transform .25s ease;
 }
-.collage .postage span { font-family: var(--sans); font-weight: 500; font-size: clamp(.8rem, 1.6vw, 1.35rem); letter-spacing: .02em;
-    max-width: 100%; padding: 0 .2rem; overflow-wrap: anywhere; text-align: center; line-height: 1.1 }
-.collage .postage:hover { transform: rotate(-2deg) translateY(-3px) }
+.collage .ticket-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.collage .ticket-fill { fill: #A08660 }
+/* Like the old stamp: a thin dark outline, and cream dots on the inside of the edge (centered on it,
+   clipped to the inside half). Sizes are in screen pixels, so they match at any ticket size. */
+.collage .ticket-edge { fill: none; stroke: var(--line-dark); stroke-width: 1px; vector-effect: non-scaling-stroke }
+.collage .ticket-stitch { fill: none; stroke: var(--paper); stroke-width: 7px; stroke-linecap: round; stroke-dasharray: 0 8px;
+    vector-effect: non-scaling-stroke }
+/* The ID sits centered on the tag's body (the left 72%), not its handle */
+.collage .postage span { position: relative; width: 72%; font-family: var(--sans); font-weight: 500; font-size: clamp(.8rem, 15cqw, 2.4rem);
+    letter-spacing: .02em; padding: 0 .2rem; overflow-wrap: anywhere; text-align: center; line-height: 1.1 }
+/* Turns about its own center (no lift, which made it look hinged at the handle) */
+.collage .postage:hover { transform: rotate(-2deg) scale(1.04) }
 
 .journal-title { font-size: clamp(2.8rem, 5vw, 3.6rem) }
 .journal-sub { font-size: 1.6rem; line-height: 1.2 }
@@ -345,7 +355,8 @@ footer a:hover { color: var(--gold) }
 
 .footer-links li { margin-bottom: .8rem }
 .footer-mark { font-size: .68rem; letter-spacing: .3em; color: rgba(232, 227, 214, .55) }
-.footer-mark .tree { font-size: 2.6rem; display: block; color: var(--gold); line-height: 1 }
+.footer-mark .tree { font-size: 2.6rem; display: block; width: fit-content; color: var(--gold); line-height: 1; margin-bottom: 1.1rem; transition: opacity .2s ease }
+.footer-mark .tree:hover { opacity: .8 }
 
 .footer-bottom { border-top: 1px solid var(--line-light); padding-top: 1.2rem; margin-top: 2.5rem }
 .footer-bottom a { margin-left: 2rem }
@@ -564,7 +575,6 @@ footer a:hover { color: var(--gold) }
 .image-links li + li { margin-top: .2rem }
 .image-links a { color: var(--moss); text-underline-offset: .2rem }
 .image-links a:hover { color: var(--gold) }
-.image-links .link-host { margin-left: .5rem; color: var(--ink-soft); font-family: var(--sans); font-size: .7rem; letter-spacing: .05em }
 
 .genotype-box { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap }
 .genotype-box code, .form-card .genotype { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .95rem; color: var(--ink) }
@@ -741,3 +751,16 @@ a.fig-label:hover { transform: rotate(-2deg) translateY(-3px); box-shadow: 0 12p
     transition: background .25s ease, color .25s ease, border-color .25s ease }
 .arch-btn span { font-size: 1rem; line-height: 1; letter-spacing: 0 }
 .showcase-card:hover .arch-btn { background: var(--paper); border-color: var(--paper); color: var(--olive-2) }
+
+/* Horse page: the art / base art switch, its toggle at the bottom right of the picture */
+.art-switch { position: relative; display: table; margin: 0; max-width: 100% }
+.art-toggle { position: absolute; right: .6rem; bottom: .6rem; font-family: var(--sans); font-size: .62rem; font-weight: 500;
+    letter-spacing: .14em; color: var(--ink); background: rgba(232, 227, 214, .88); border: 1px solid var(--line-dark);
+    border-radius: 999px; padding: .45rem .9rem; box-shadow: 0 4px 12px -4px rgba(35, 38, 27, .35); backdrop-filter: blur(4px);
+    transition: background .2s ease, color .2s ease }
+.art-toggle:hover, .art-toggle[aria-pressed="true"] { background: var(--moss); border-color: var(--moss); color: var(--paper) }
+.art-toggle [hidden] { display: none }
+
+/* Horse form: the current base artwork */
+.base-art-current { display: flex; align-items: center; gap: 1rem }
+.base-art-current img { width: 6rem; height: 4.5rem; object-fit: contain; background: var(--paper-2); border: 1px solid var(--line-dark); border-radius: 6px }

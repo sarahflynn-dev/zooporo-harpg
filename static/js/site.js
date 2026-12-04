@@ -26,3 +26,16 @@ document.addEventListener('click', async (e) => {
         button.classList.remove('is-copied');
     }, 1800);
 });
+
+// Horse pages: the toggle at the artwork's bottom right switches between the art and the base artwork.
+document.addEventListener('click', (e) => {
+    const button = e.target.closest('[data-art-toggle]');
+    if (!button) return;
+    const figure = button.closest('[data-art-switch]');
+    const showBase = button.getAttribute('aria-pressed') !== 'true';
+    figure.querySelector('[data-art="main"]').hidden = showBase;
+    figure.querySelector('[data-art="base"]').hidden = !showBase;
+    button.querySelector('[data-label-main]').hidden = showBase;
+    button.querySelector('[data-label-base]').hidden = !showBase;
+    button.setAttribute('aria-pressed', String(showBase));
+});

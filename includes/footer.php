@@ -4,7 +4,7 @@
 			<div class="row g-5 align-items-start">
 				<div class="col-lg-8">
 					<div class="footer-mark caps">
-						<span class="tree" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></span>
+						<a class="tree" href="/" title="Home" aria-label="Zooporo HARPG home"><?= site_logo_svg() ?></a>
 						Art &nbsp;•&nbsp; Story &nbsp;•&nbsp; Horses
 					</div>
 				</div>

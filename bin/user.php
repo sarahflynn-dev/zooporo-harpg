@@ -99,7 +99,8 @@ switch ($command) {
         $images = [];
         $rows = [];
         foreach (['characters', 'stables', 'handlers', 'pets', 'artworks'] as $table) {
-            $stmt = db()->prepare("SELECT image, thumb, thumb_source FROM $table WHERE user_id = ?");
+            $columns = 'image, thumb, thumb_source' . ($table === 'characters' ? ', base_image' : '');
+            $stmt = db()->prepare("SELECT $columns FROM $table WHERE user_id = ?");
             $stmt->execute([$user['id']]);
             foreach ($stmt->fetchAll() as $row) {
                 array_push($images, ...array_values($row));

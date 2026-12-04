@@ -34,7 +34,7 @@ $imageUrl = $a['image'] ? character_image_url($a['image']) : $a['image_url'];
 	<?php if ($links): ?>
 		<ul class="image-links artwork-links mb-5">
 			<?php foreach ($links as $link): ?>
-				<li><a href="<?= e($link['url']) ?>" target="_blank" rel="noopener noreferrer nofollow"><?= e($link['title']) ?></a><span class="link-host"><?= e(preg_replace('/^www\./i', '', (string) parse_url($link['url'], PHP_URL_HOST))) ?></span></li>
+				<li><a href="<?= e($link['url']) ?>" target="_blank" rel="noopener noreferrer nofollow"><?= e($link['title']) ?></a></li>
 			<?php endforeach ?>
 		</ul>
 	<?php endif ?>

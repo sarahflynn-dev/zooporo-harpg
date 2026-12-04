@@ -18,9 +18,17 @@ $links = load_links($c['id']);
 	<a class="link-arrow plain caps mb-4 d-inline-flex back-link" href="/horses">All horses</a>
 	<div class="row g-5">
 		<div class="col-lg-7">
-			<?php if ($c['image']): ?>
-				<?php // The full main artwork, uncropped; the thumbnail is only for cards. ?>
-				<img class="profile-artwork" src="<?= e(character_image_url($c['image'])) ?>" alt="<?= e($c['name']) ?>" />
+			<?php if ($c['image'] && $c['base_image']): ?>
+				<?php // The full main artwork, uncropped (the thumbnail is only for cards), and a toggle to the base artwork. ?>
+				<figure class="art-switch" data-art-switch>
+					<img class="profile-artwork" src="<?= e(character_image_url($c['image'])) ?>" alt="<?= e($c['name']) ?>" data-art="main" />
+					<img class="profile-artwork" src="<?= e(character_image_url($c['base_image'])) ?>" alt="<?= e($c['name']) ?>: base artwork" data-art="base" loading="lazy" hidden />
+					<button class="art-toggle caps" type="button" aria-pressed="false" data-art-toggle>
+						<span data-label-main>Base art</span><span data-label-base hidden>Artwork</span>
+					</button>
+				</figure>
+			<?php elseif ($c['image'] || $c['base_image']): ?>
+				<img class="profile-artwork" src="<?= e(character_image_url($c['image'] ?? $c['base_image'])) ?>" alt="<?= e($c['name']) ?>" />
 			<?php else: ?>
 				<div class="arch-outline">
 					<div class="arch character-portrait"><div class="no-image" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></div></div>
@@ -29,7 +37,7 @@ $links = load_links($c['id']);
 			<?php if ($links): ?>
 				<ul class="image-links">
 					<?php foreach ($links as $link): ?>
-						<li><a href="<?= e($link['url']) ?>" target="_blank" rel="noopener noreferrer nofollow"><?= e($link['title']) ?></a><span class="link-host"><?= e(preg_replace('/^www\./i', '', (string) parse_url($link['url'], PHP_URL_HOST))) ?></span></li>
+						<li><a href="<?= e($link['url']) ?>" target="_blank" rel="noopener noreferrer nofollow"><?= e($link['title']) ?></a></li>
 					<?php endforeach ?>
 				</ul>
 			<?php endif ?>

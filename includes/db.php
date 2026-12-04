@@ -242,6 +242,10 @@ function db_migrate(PDO $pdo): void
             updated_at TEXT NOT NULL DEFAULT CURRENT_TIMESTAMP
         );
         SQL,
+
+        // 14: a horse's base artwork (the unedited base/lineart it was made from), shown by a toggle on
+        // its page. Kept on the horse, apart from the gallery.
+        'ALTER TABLE characters ADD COLUMN base_image TEXT;',
     ];
 
     $version = (int) $pdo->query('PRAGMA user_version')->fetchColumn();

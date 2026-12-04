@@ -99,6 +99,8 @@ if ($collageHorse) {
 						<img class="photo" src="<?= e(character_thumb_url($collageHorse)) ?>" alt="<?= e($collageHorse['name']) ?>" />
 					</a>
 					<a class="postage" href="/horses/<?= $collageHorse['id'] ?>" aria-label="Horse ID of <?= e($collageHorse['name']) ?>">
+						<?php // A tag with a ringed handle (the hole shows what's behind it), edged with a dotted line like the old stamp. ?>
+						<svg class="ticket-shape" viewBox="0 0 100 65" aria-hidden="true" focusable="false"><defs><path id="ticket-outline" fill-rule="evenodd" d="M6.5 0H58C66 0 70 4 72.5 10C75 17 80 23 91.3 23A9.7 9.7 0 0 1 91.3 42.4C80 42.4 75 48 72.5 55C70 61 66 65 58 65H6.5A6.5 6.5 0 0 1 0 58.5V6.5A6.5 6.5 0 0 1 6.5 0ZM91.3 24.7A8 8 0 1 0 91.3 40.7A8 8 0 1 0 91.3 24.7Z"/><clipPath id="ticket-clip"><use href="#ticket-outline"/></clipPath></defs><use href="#ticket-outline" class="ticket-fill"/><use href="#ticket-outline" class="ticket-edge"/><path class="ticket-stitch" clip-path="url(#ticket-clip)" d="M6.5 0H58C66 0 70 4 72.5 10C75 17 80 23 91.3 23A9.7 9.7 0 0 1 91.3 42.4C80 42.4 75 48 72.5 55C70 61 66 65 58 65H6.5A6.5 6.5 0 0 1 0 58.5V6.5A6.5 6.5 0 0 1 6.5 0Z"/></svg>
 						<span><?= e($collageHorse['horse_id'] ?: str_pad((string) $collageHorse['id'], 2, '0', STR_PAD_LEFT)) ?></span>
 					</a>
 					<?php if ($collageWork): ?>

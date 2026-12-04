@@ -80,7 +80,7 @@ $banner = site_banner($current);
 						<li class="nav-item"><a class="nav-link<?= $isActive('/horses') ?>" href="/horses">Horses</a></li>
 						<li class="nav-item"><a class="nav-link<?= $isActive('/gallery') ?>" href="/gallery">Gallery</a></li>
 					</ul>
-					<span class="nav-star d-none d-lg-inline" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></span>
+					<a class="nav-star d-none d-lg-inline-block" href="/" title="Home" aria-label="Zooporo HARPG home"><?= site_logo_svg() ?></a>
 				</div>
 			</div>
 		</nav>
