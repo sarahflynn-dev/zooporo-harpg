@@ -769,11 +769,16 @@ a.fig-label:hover { transform: rotate(-2deg) translateY(-3px); box-shadow: 0 12p
 .arch-btn span { font-size: 1rem; line-height: 1; letter-spacing: 0 }
 .showcase-card:hover .arch-btn { background: var(--paper); border-color: var(--paper); color: var(--olive-2) }
 
-/* Horse page: the art / base art switch, its toggle at the top right of the picture */
-.art-switch { position: relative; display: table; margin: 0; max-width: 100% }
-.art-toggle { position: absolute; right: .6rem; top: .6rem; font-family: var(--sans); font-size: .62rem; font-weight: 500;
+/* Horse page: the artwork column, as tall as the info column on wide screens. The Official Base
+   toggle sits at its top right, the artwork in the middle, the links at the bottom left. */
+.profile-art-col { display: flex; flex-direction: column }
+.art-stage { flex: 1 0 auto; display: flex; flex-direction: column; align-items: flex-start; margin: 0 }
+.art-stage > .profile-artwork, .art-stage > .arch-outline { margin-top: auto; margin-bottom: auto }
+.art-stage > .arch-outline { align-self: stretch }
+.profile-art-col > .image-links { margin-top: 1.2rem }
+.art-toggle { order: -1; align-self: flex-end; margin-bottom: 1rem; font-family: var(--sans); font-size: .62rem; font-weight: 500;
     letter-spacing: .14em; color: var(--ink); background: rgba(232, 227, 214, .88); border: 1px solid var(--line-dark);
-    border-radius: 999px; padding: .45rem .9rem; box-shadow: 0 4px 12px -4px rgba(35, 38, 27, .35); backdrop-filter: blur(4px);
+    border-radius: 999px; padding: .45rem .9rem; box-shadow: 0 4px 12px -4px rgba(35, 38, 27, .35);
     transition: background .2s ease, color .2s ease }
 .art-toggle:hover { border-color: var(--moss) }
 .art-toggle[aria-pressed="true"] { background: var(--moss); border-color: var(--moss); color: var(--paper) }
@@ -917,3 +922,16 @@ a.fig-label:hover { transform: rotate(-2deg) translateY(-3px); box-shadow: 0 12p
 .editor-short textarea { min-height: 9rem }
 .other-info { font-size: 1.05rem }
 .other-info > :last-child { margin-bottom: 0 }
+
+/* Horse page: edit and delete icons at the top right of the profile row (in the gutter above the columns) */
+.profile-row { position: relative }
+.profile-actions { position: absolute; top: calc(var(--bs-gutter-y) * .5 - 1.1rem); right: calc(var(--bs-gutter-x) * .5); width: auto; padding: 0; display: flex; gap: .4rem; z-index: 2 }
+.profile-actions .btn-icon { width: 2rem; height: 2rem; border-radius: 6px }
+.btn-icon-danger { color: #7A2E1E; border-color: rgba(122, 46, 30, .45) }
+.btn-icon-danger:hover { background: #7A2E1E; border-color: #7A2E1E; color: var(--paper) }
+.profile-actions ~ .col-lg-5 .page-title { padding-right: 4.8rem } /* long names wrap before the icons */
+@media (max-width: 991.98px) {
+    /* Stacked columns: the Official Base toggle also sits at the top right, so the icons get their own line above it. */
+    .profile-actions { position: static; width: 100%; padding: 0 calc(var(--bs-gutter-x) * .5); justify-content: flex-end; margin-bottom: calc(var(--bs-gutter-y) * -1 + .5rem) }
+    .profile-actions ~ .col-lg-5 .page-title { padding-right: 0 }
+}

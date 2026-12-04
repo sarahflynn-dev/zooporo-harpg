@@ -19,11 +19,26 @@ $foals = load_foals($c['id']);
 ?>
 <section class="page-section">
 	<a class="link-arrow plain caps mb-4 d-inline-flex back-link" href="/horses">All horses</a>
-	<div class="row g-5">
-		<div class="col-lg-7">
+	<div class="row g-5 profile-row">
+		<?php if ($canEdit): ?>
+			<?php // Edit and delete, as icons at the row's top right. ?>
+			<div class="profile-actions">
+				<a class="btn-icon" href="/horses/<?= $c['id'] ?>/edit" title="Edit <?= e($c['name']) ?>" aria-label="Edit <?= e($c['name']) ?>">
+					<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 20h4L19 9a2.83 2.83 0 0 0-4-4L4 16v4Z"/><path d="m13.5 6.5 4 4"/></svg>
+				</a>
+				<form method="post" action="/horses/<?= $c['id'] ?>/delete" onsubmit="return confirm('Delete this horse? This cannot be undone.')">
+					<?= csrf_field() ?>
+					<button class="btn-icon btn-icon-danger" type="submit" title="Delete <?= e($c['name']) ?>" aria-label="Delete <?= e($c['name']) ?>">
+						<svg viewBox="0 0 24 24" width="16" height="16" aria-hidden="true" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M4 7h16"/><path d="M9.5 7V4.5h5V7"/><path d="M6 7l1 12.5h10L18 7"/><path d="M10 11v5M14 11v5"/></svg>
+					</button>
+				</form>
+			</div>
+		<?php endif ?>
+		<?php // As tall as the info column: the Official Base toggle at the top right, the art centered, the links at the bottom. ?>
+		<div class="col-lg-7 profile-art-col">
 			<?php if ($c['image'] && $c['base_image']): ?>
 				<?php // The full main artwork, uncropped (the thumbnail is only for cards), and a toggle to the base artwork. ?>
-				<figure class="art-switch" data-art-switch>
+				<figure class="art-switch art-stage" data-art-switch>
 					<img class="profile-artwork" src="<?= e(character_image_url($c['image'])) ?>" alt="<?= e($c['name']) ?>" data-art="main" />
 					<img class="profile-artwork" src="<?= e(character_image_url($c['base_image'])) ?>" alt="<?= e($c['name']) ?>: base artwork" data-art="base" loading="lazy" hidden />
 					<button class="art-toggle caps" type="button" aria-pressed="false" data-art-toggle>
@@ -31,10 +46,14 @@ $foals = load_foals($c['id']);
 					</button>
 				</figure>
 			<?php elseif ($c['image'] || $c['base_image']): ?>
-				<img class="profile-artwork" src="<?= e(character_image_url($c['image'] ?? $c['base_image'])) ?>" alt="<?= e($c['name']) ?>" />
+				<div class="art-stage">
+					<img class="profile-artwork" src="<?= e(character_image_url($c['image'] ?? $c['base_image'])) ?>" alt="<?= e($c['name']) ?>" />
+				</div>
 			<?php else: ?>
-				<div class="arch-outline">
-					<div class="arch character-portrait"><div class="no-image" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></div></div>
+				<div class="art-stage">
+					<div class="arch-outline">
+						<div class="arch character-portrait"><div class="no-image" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></div></div>
+					</div>
 				</div>
 			<?php endif ?>
 			<?php if ($links): ?>
@@ -159,15 +178,6 @@ $foals = load_foals($c['id']);
 				<?php endif ?>
 			</div>
 			</div>
-			<?php if ($canEdit): ?>
-				<div class="d-flex gap-3 mt-4">
-					<a class="btn-site" href="/horses/<?= $c['id'] ?>/edit">Edit</a>
-					<form method="post" action="/horses/<?= $c['id'] ?>/delete" onsubmit="return confirm('Delete this horse? This cannot be undone.')">
-						<?= csrf_field() ?>
-						<button class="btn-site btn-danger-site" type="submit">Delete</button>
-					</form>
-				</div>
-			<?php endif ?>
 		</div>
 	</div>
 	<?php if ($c['story']): ?>
