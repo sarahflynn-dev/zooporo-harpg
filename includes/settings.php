@@ -47,9 +47,10 @@ function site_banner(string $path): ?array
 /**
  * The horse or gallery piece in the home page's arch, from the "featured" setting
  * ("horses:<id>" or "gallery:<id>"; unset or "random" = a random horse with a picture).
- * Returns ['url', 'image', 'external', 'name', 'caption'] or null when there's nothing to show.
+ * Returns ['url', 'image', 'external', 'name', 'caption', 'horse'] or null when there's nothing to show.
  * name: the horse's name (for a piece, its first featured horse, else its first character).
  * caption: the horse's show name, or the piece's title.
+ * horse: ['id', 'horse_id', 'sex'] of that horse (for the round stamp), or null for a piece with no horses.
  */
 function featured_hero(): ?array
 {
@@ -62,18 +63,25 @@ function featured_hero(): ?array
         if ($a = $stmt->fetch()) {
             $featured = featured_subjects($a['id']);
             $first = ($featured['horses'] ?? $featured['handlers'] ?? $featured['pets'] ?? [])[0] ?? null;
+            $horse = null;
+            if ($firstHorse = $featured['horses'][0] ?? null) {
+                $stmt = db()->prepare('SELECT id, horse_id, sex FROM characters WHERE id = ?');
+                $stmt->execute([$firstHorse['id']]);
+                $horse = $stmt->fetch() ?: null;
+            }
             return [
                 'url' => '/gallery/' . $a['id'],
                 'image' => artwork_card_image($a),
                 'external' => !$a['image'] && $a['image_url'],
                 'name' => $first['name'] ?? null,
                 'caption' => $a['title'],
+                'horse' => $horse,
             ];
         }
         $type = 'random'; // the chosen piece was deleted
     }
 
-    $sql = 'SELECT id, name, show_name, image, thumb FROM characters';
+    $sql = 'SELECT id, name, show_name, image, thumb, horse_id, sex FROM characters';
     if ($type === 'horses') {
         $stmt = db()->prepare("$sql WHERE id = ?");
         $stmt->execute([$id]);
@@ -87,6 +95,7 @@ function featured_hero(): ?array
         'external' => false,
         'name' => $h['name'],
         'caption' => $h['show_name'],
+        'horse' => ['id' => $h['id'], 'horse_id' => $h['horse_id'], 'sex' => $h['sex']],
     ];
 }
 

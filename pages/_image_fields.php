@@ -46,4 +46,4 @@
 		</div>
 	<?php endif ?>
 </details>
-<script src="/static/js/cropper.js" defer></script>
+<script src="<?= asset('/static/js/cropper.js') ?>" defer></script>

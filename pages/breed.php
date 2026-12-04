@@ -43,7 +43,7 @@ $characters = $stmt->fetchAll();
 				<a class="btn-site btn-ghost" href="/breeds/<?= $slug ?>">Cancel</a>
 			</div>
 		</form>
-		<script src="/static/js/rich-editor.js" defer></script>
+		<script src="<?= asset('/static/js/rich-editor.js') ?>" defer></script>
 	<?php elseif ($description): ?>
 		<?php // Sanitized when saved (sanitize_literature), so it is printed as HTML. ?>
 		<div class="story-section breed-description" id="description">

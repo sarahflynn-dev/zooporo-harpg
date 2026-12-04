@@ -244,6 +244,8 @@ main { min-height: 50vh }
 }
 
 .stamp b { display: block; font-family: var(--serif); font-size: 1.6rem; font-weight: 400; letter-spacing: 0 }
+/* The horse ID and sex stay inside the inner ring, wrapping if an ID is long */
+.stamp span { max-width: 74px; overflow-wrap: anywhere; line-height: 1.5 }
 
 /* ---------- Dark showcase section ---------- */
 .showcase { padding: 3.5rem 2.5rem }
@@ -353,9 +355,17 @@ footer { padding: 4rem 2.5rem 1.5rem }
 footer a { text-decoration: none }
 footer a:hover { color: var(--gold) }
 
-.footer-links li { margin-bottom: .8rem }
-.footer-mark { font-size: .68rem; letter-spacing: .3em; color: rgba(232, 227, 214, .55) }
-.footer-mark .tree { font-size: 2.6rem; display: block; width: fit-content; color: var(--gold); line-height: 1; margin-bottom: 1.1rem; transition: opacity .2s ease }
+/* Under the archive line: the site links as a breadcrumb row, then the social icons */
+.footer-crumbs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 1.4rem; font-size: .68rem; letter-spacing: .2em }
+.footer-crumbs a { color: var(--paper) }
+.footer-crumbs a + a::before { content: "/"; margin: 0 .9rem; color: rgba(232, 227, 214, .35); display: inline-block }
+.footer-crumbs a:hover { color: var(--gold) }
+.footer-socials { display: flex; justify-content: center; gap: 1.1rem; margin: 1.4rem 0 0; padding: 0 }
+.footer-socials a { display: block; color: var(--paper); opacity: .8; transition: color .2s ease, opacity .2s ease, transform .2s ease }
+.footer-socials a:hover { color: var(--gold); opacity: 1; transform: translateY(-2px) }
+.footer-socials svg { display: block; width: 1.3rem; height: 1.3rem }
+.footer-mark { text-align: center; font-size: .68rem; letter-spacing: .3em; color: rgba(232, 227, 214, .55) }
+.footer-mark .tree { font-size: 3.4rem; display: block; width: fit-content; margin-left: auto; margin-right: auto; color: var(--gold); line-height: 1; margin-bottom: 1.1rem; transition: opacity .2s ease }
 .footer-mark .tree:hover { opacity: .8 }
 
 .footer-bottom { border-top: 1px solid var(--line-light); padding-top: 1.2rem; margin-top: 2.5rem }
@@ -764,3 +774,6 @@ a.fig-label:hover { transform: rotate(-2deg) translateY(-3px); box-shadow: 0 12p
 /* Horse form: the current base artwork */
 .base-art-current { display: flex; align-items: center; gap: 1rem }
 .base-art-current img { width: 6rem; height: 4.5rem; object-fit: contain; background: var(--paper-2); border: 1px solid var(--line-dark); border-radius: 6px }
+
+/* About / Privacy pages */
+.info-page .story-section { max-width: 52rem }

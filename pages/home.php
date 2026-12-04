@@ -55,7 +55,14 @@ if ($collageHorse) {
 						<div class="arch"><div class="arch-text"><span class="arch-mark" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></span></div></div>
 					</div>
 				<?php endif ?>
-				<div class="stamp"><span>ZOOPORO<b><i class="icon-badge" aria-hidden="true"></i></b>HARPG</span></div>
+				<?php
+					// The round stamp: the featured horse's ID (or its site number) over the badge, its sex below.
+					// Without a horse (or a sex) it keeps the site's name.
+					$stampHorse = $hero['horse'] ?? null;
+					$stampTop = $stampHorse ? ($stampHorse['horse_id'] ?: str_pad((string) $stampHorse['id'], 2, '0', STR_PAD_LEFT)) : 'Zooporo';
+					$stampBottom = ($stampHorse['sex'] ?? null) ?: 'HARPG';
+				?>
+				<div class="stamp"><span><?= e(mb_strtoupper($stampTop)) ?><b><i class="icon-badge" aria-hidden="true"></i></b><?= e(mb_strtoupper($stampBottom)) ?></span></div>
 			</div>
 		</div>
 	</div>

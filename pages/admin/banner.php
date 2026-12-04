@@ -117,4 +117,4 @@ $pageTitle = 'Banner';
 		</div>
 	</form>
 </section>
-<script src="/static/js/rich-editor.js" defer></script>
+<script src="<?= asset('/static/js/rich-editor.js') ?>" defer></script>

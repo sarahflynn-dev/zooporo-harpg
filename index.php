@@ -59,6 +59,7 @@ $routes = [
     '#^/(stables|handlers|pets)/(\d+)/edit$#' => 'profiles/form',
     '#^/(stables|handlers|pets)/(\d+)/delete$#' => 'profiles/delete',
     "#^/breeds?/($breedPattern)$#" => 'breed', // /breed/... is the old Flask URL
+    '#^/(about|privacy)$#' => 'info',
     '#^/login$#' => 'login',
     '#^/logout$#' => 'logout',
     '#^/register$#' => 'register',

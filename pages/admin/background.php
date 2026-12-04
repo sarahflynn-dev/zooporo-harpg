@@ -159,5 +159,5 @@ $pageTitle = 'Background';
 		</div>
 	</form>
 </section>
-<script src="/static/js/rich-editor.js" defer></script>
-<script src="/static/js/background-form.js" defer></script>
+<script src="<?= asset('/static/js/rich-editor.js') ?>" defer></script>
+<script src="<?= asset('/static/js/background-form.js') ?>" defer></script>

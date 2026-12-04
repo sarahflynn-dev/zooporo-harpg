@@ -156,5 +156,5 @@ $pageTitle = $editing ? 'Edit ' . $a['title'] : 'Add to the gallery';
 		</div>
 	</form>
 </section>
-<script src="/static/js/rich-editor.js" defer></script>
-<script src="/static/js/horse-form.js" defer></script>
+<script src="<?= asset('/static/js/rich-editor.js') ?>" defer></script>
+<script src="<?= asset('/static/js/horse-form.js') ?>" defer></script>
