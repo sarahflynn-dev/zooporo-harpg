@@ -5,4 +5,6 @@
 	<a href="/admin/banner" class="<?= $path === '/admin/banner' ? 'active' : '' ?>">Banner</a>
 	<a href="/admin/featured" class="<?= $path === '/admin/featured' ? 'active' : '' ?>">Featured</a>
 	<a href="/admin/background" class="<?= $path === '/admin/background' ? 'active' : '' ?>">Background</a>
+	<a href="/admin/breeds" class="<?= $path === '/admin/breeds' ? 'active' : '' ?>">Breeds</a>
+	<a href="/admin/menus" class="<?= $path === '/admin/menus' ? 'active' : '' ?>">Menus</a>
 </nav>

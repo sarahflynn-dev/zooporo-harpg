@@ -528,8 +528,13 @@ footer a:hover { color: var(--gold) }
 .badge-admin { font-size: .55rem; background: var(--olive); color: var(--paper); padding: .15rem .45rem; margin-left: .4rem; vertical-align: middle }
 
 /* ---------- Admin: nav + invites ---------- */
-.admin-nav a { text-decoration: none; margin-right: 1.8rem; padding-bottom: .3rem; color: var(--ink-soft) }
-.admin-nav a.active, .admin-nav a:hover { color: var(--ink); border-bottom: 1px solid var(--ink) }
+/* Admin tabs as a breadcrumb trail: Invites / Accounts / … with the current page in ink. */
+.admin-nav { display: flex; flex-wrap: wrap; align-items: center; row-gap: .4rem }
+.admin-nav a { text-decoration: none; color: var(--ink-soft); opacity: .75 }
+.admin-nav a + a::before { content: "/"; display: inline-block; margin: 0 .8rem; color: var(--ink-soft); opacity: .45 }
+.admin-nav a:hover { color: var(--ink); opacity: 1 }
+.admin-nav a.active { color: var(--ink); opacity: 1; text-decoration: underline; text-underline-offset: .35rem }
+.admin-nav a.active::before { text-decoration: none }
 .invite-new { display: flex; align-items: center; gap: 1rem; margin-top: .5rem }
 .invite-new code, .admin-table code { white-space: nowrap; font-size: 1rem; color: var(--ink); letter-spacing: .05em }
 .invite-new .form-control { max-width: 420px; border-radius: 0; background: #F2EEE4; font-family: var(--sans); font-size: .8rem }
@@ -581,13 +586,13 @@ footer a:hover { color: var(--gold) }
 .form-range::-moz-range-thumb { background: var(--moss) }
 
 /* ---------- Horse links + genotype ---------- */
-.image-links { list-style: none; padding: 0; margin: 1rem 0 0; font-size: .95rem; line-height: 1.5 }
-.image-links li + li { margin-top: .2rem }
+.image-links { list-style: none; padding: 0; margin: 1rem 0 0; font-size: .95rem; line-height: 1.5; display: flex; flex-wrap: wrap; align-items: center }
+.image-links li + li::before { content: "/"; margin: 0 .7rem; color: var(--ink-soft, rgba(74, 77, 62, .45)); opacity: .5 }
 .image-links a { color: var(--moss); text-underline-offset: .2rem }
 .image-links a:hover { color: var(--gold) }
 
 .genotype-box { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap }
-.genotype-box code, .form-card .genotype { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .95rem; color: var(--ink) }
+.genotype-box code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .95rem; color: var(--ink) }
 .genotype-box code { background: var(--paper-2); padding: .4rem .7rem; word-break: break-word }
 .btn-copy { padding-top: 0; padding-bottom: 0 }
 
@@ -779,3 +784,120 @@ a.fig-label:hover { transform: rotate(-2deg) translateY(-3px); box-shadow: 0 12p
 
 /* About / Privacy pages */
 .info-page .story-section { max-width: 52rem }
+
+/* ---------- Horse page: Info / Lineage / Foals tabs ---------- */
+.profile-tabs { display: flex; gap: 1.8rem; list-style: none; margin: 1.5rem 0 0; padding: 0 .2rem }
+.profile-tabs button { background: none; border: 0; border-bottom: 1px solid transparent; padding: 0 0 .45rem; font-family: var(--sans);
+    font-size: .68rem; font-weight: 500; letter-spacing: .16em; color: var(--ink-soft); transition: color .2s ease, border-color .2s ease }
+.profile-tabs button:hover { color: var(--ink) }
+.profile-tabs button.active { color: var(--ink); border-bottom-color: var(--ink) }
+.profile-tabs .tab-count { display: inline-block; margin-left: .35rem; padding: 0 .4rem; border-radius: 999px; background: var(--paper-2);
+    color: var(--ink-soft); font-size: .6rem; letter-spacing: .05em }
+.profile-card-tabbed { margin-top: .8rem; container-type: inline-size; container-name: profile }
+.tab-empty { margin: 0; color: var(--ink-soft) }
+
+/* Lineage: a pedigree table. Each column is a generation; brackets join each horse to its parents.
+   Lines: td::before is the line coming in from the left, td::after the bracket's half (upper or lower),
+   .ped-card::after the line going out to the next generation. */
+.pedigree { width: 100%; border-collapse: collapse; table-layout: fixed }
+.pedigree td { position: relative; vertical-align: middle; padding: .25rem .75rem }
+.pedigree td.gen-1 { padding-left: 0 }
+.pedigree td.gen-3 { padding-right: 0 }
+.ped-card { position: relative; padding: .4rem .55rem; border: 1px solid var(--line-dark); border-radius: 8px; background: rgba(255, 255, 255, .25) }
+.gen-1 .ped-card { border-color: rgba(35, 38, 27, .45) }
+.ped-code { display: block; font-size: .55rem; letter-spacing: .14em; color: var(--ink-soft); cursor: help; width: fit-content }
+.ped-name { display: block; font-family: var(--serif); font-size: 1rem; line-height: 1.2; overflow-wrap: anywhere }
+.gen-1 .ped-name { font-size: 1.12rem }
+.ped-name a { color: var(--moss); text-underline-offset: .2rem }
+.ped-name a:hover { color: var(--gold) }
+.ped-unknown { border-style: dashed }
+.ped-card.has-tip { cursor: help }
+.ped-card.has-tip::before { content: ""; position: absolute; top: .45rem; right: .45rem; width: .35rem; height: .35rem; border-radius: 50%; background: var(--gold) }
+.popover { --bs-popover-bg: var(--moss); --bs-popover-border-color: var(--moss); --bs-popover-header-bg: var(--moss); --bs-popover-header-color: var(--paper); --bs-popover-body-color: var(--paper); --bs-popover-max-width: 20rem; --bs-popover-header-padding-y: .5rem; --bs-popover-body-padding-y: .55rem; --bs-popover-body-padding-x: .75rem; --bs-popover-header-padding-x: .75rem }
+.popover-header { font-family: var(--sans); font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; border-bottom-color: rgba(232, 227, 214, .2) }
+.popover-body { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .8rem; line-height: 1.6 }
+.popover .tip-label { font-family: var(--sans); font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-right: .4rem }
+.ped-unknown .ped-name { color: var(--ink-soft); font-style: italic; opacity: .65 }
+.pedigree td.gen-1 .ped-card::after, .pedigree td.gen-2 .ped-card::after {
+    content: ""; position: absolute; left: 100%; top: 50%; width: calc(.75rem + 1px); border-top: 1px solid var(--line-dark) }
+.pedigree td.gen-2::before, .pedigree td.gen-3::before {
+    content: ""; position: absolute; left: 0; top: 50%; width: .75rem; border-top: 1px solid var(--line-dark) }
+.pedigree td.upper::after, .pedigree td.lower::after { content: ""; position: absolute; left: 0; border-left: 1px solid var(--line-dark) }
+.pedigree td.upper::after { top: 50%; bottom: 0 }
+.pedigree td.lower::after { top: 0; bottom: 50% }
+
+/* Narrow (phones, or a narrow card): the same cells as an indented tree, read top to bottom */
+@container profile (max-width: 22rem) {
+    .pedigree, .pedigree tbody, .pedigree tr, .pedigree td { display: block; width: auto }
+    .pedigree td { padding: .2rem 0 }
+    .pedigree td.gen-2 { padding-left: 1.4rem }
+    .pedigree td.gen-3 { padding-left: 2.8rem }
+    .pedigree td.gen-1.lower { margin-top: .9rem } /* gap between the sire's side and the dam's */
+    .pedigree td.gen-1 .ped-card::after, .pedigree td.gen-2 .ped-card::after, .pedigree td.upper::after, .pedigree td.lower::after { display: none }
+    /* An elbow from the parent above into each card */
+    .pedigree td.gen-2::before, .pedigree td.gen-3::before { left: auto; top: 0; width: .7rem; height: 50%; border-top: 0;
+        border-left: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark); border-bottom-left-radius: 4px }
+    .pedigree td.gen-2::before { margin-left: -1rem }
+    .pedigree td.gen-3::before { margin-left: -1rem }
+}
+
+/* Foals: a list; hovering (or focusing) a foal shows its phenotype and genotype */
+.foal-list { list-style: none; margin: 0; padding: 0 }
+.foal-item { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .7rem .5rem;
+    border-bottom: 1px solid var(--line-dark); border-radius: 6px; transition: background .2s ease }
+.foal-item:first-child { padding-top: .2rem }
+.foal-item:last-child { border-bottom: 0; padding-bottom: .2rem }
+.foal-item[data-bs-toggle] { cursor: help }
+.foal-item[data-bs-toggle]:hover, .foal-item[data-bs-toggle]:focus-visible { background: var(--paper-2); outline: 0 }
+.foal-name { font-family: var(--serif); font-size: 1.15rem; line-height: 1.2 }
+.foal-name a { color: var(--moss); text-underline-offset: .2rem }
+.foal-name a:hover { color: var(--gold) }
+.foal-sex { font-size: .62rem; letter-spacing: .14em; color: var(--ink-soft); white-space: nowrap }
+.tooltip { --bs-tooltip-bg: var(--moss); --bs-tooltip-color: var(--paper); --bs-tooltip-max-width: 20rem; --bs-tooltip-opacity: 1 }
+.tooltip-inner { text-align: left; padding: .55rem .75rem; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .8rem; line-height: 1.6 }
+.tooltip .tip-label { font-family: var(--sans); font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-right: .4rem }
+
+/* Horse form: the Lineage and Foals sections */
+.form-section > summary { cursor: pointer; margin-bottom: .6rem }
+.lineage-fields { display: grid; gap: .45rem }
+.lineage-field { display: grid; grid-template-columns: 4.2rem 1fr 1fr; gap: .5rem; align-items: center }
+.lineage-field > [name$="[phenotype]"] { grid-column: 2 }
+.lineage-field > .lineage-code { grid-row: span 2; align-self: start; padding-top: .55rem }
+.lineage-field.gen-2 { padding-left: 1rem }
+.lineage-field.gen-3 { padding-left: 2rem }
+.lineage-field.lineage-side:not(:first-child) { margin-top: .9rem }
+.lineage-field:not(:last-child) { padding-bottom: .45rem; border-bottom: 1px dashed var(--line-dark) }
+.lineage-code { font-size: .62rem; letter-spacing: .14em; color: var(--ink-soft); cursor: help }
+.foal-rows { display: grid; gap: .9rem }
+.foal-row { display: grid; grid-template-columns: 1fr 9rem auto; gap: .5rem; padding-bottom: .9rem; border-bottom: 1px dashed var(--line-dark) }
+.foal-row > [name$="[url]"] { grid-column: 1 / 3 }
+.foal-row > [name$="[phenotype]"] { grid-column: 1 }
+.foal-row > [name$="[genotype]"] { grid-column: 2 / 4 }
+.foal-row > .foal-remove { grid-column: 3; grid-row: 1 }
+@media (max-width: 575.98px) {
+    .lineage-field { grid-template-columns: 1fr; gap: .3rem }
+    .lineage-field > * { grid-column: 1 !important; grid-row: auto !important }
+    .foal-row { grid-template-columns: 1fr auto }
+    .foal-row > * { grid-column: 1 / -1 !important }
+    .foal-row > .foal-remove { grid-column: 2 !important; grid-row: 1; justify-self: end }
+    .foal-row > [name$="[name]"] { grid-column: 1 !important }
+}
+
+/* Admin: Breeds table and the Menus editor */
+.breed-rename { display: flex; gap: .5rem; align-items: center; min-width: 16rem }
+.breed-table .order-btn { padding: .3rem .6rem }
+.breed-table .order-btn:disabled { opacity: .3 }
+.menu-rows { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem }
+.menu-row { display: grid; grid-template-columns: 4.2rem 1fr auto; gap: .5rem; align-items: center; padding: .45rem .55rem; border: 1px solid var(--line-dark); background: rgba(255, 255, 255, .25) }
+.menu-row-link { grid-template-columns: 4.2rem 1fr 1.3fr auto }
+.menu-row-divider { background: transparent; border-style: dashed }
+.menu-kind { font-size: .58rem; letter-spacing: .14em; color: var(--ink-soft) }
+.menu-divider-line { display: block; height: 1px; background: var(--ink-soft); opacity: .45 }
+.menu-tools { display: flex; gap: .25rem }
+.menu-tools .btn-site { padding: .3rem .55rem; font-size: .8rem; line-height: 1 }
+@media (max-width: 575.98px) {
+    .menu-row, .menu-row-link { grid-template-columns: 1fr auto }
+    .menu-row > .menu-kind { grid-column: 1 / -1 }
+    .menu-row-link > input { grid-column: 1 }
+    .menu-row-link > .menu-tools { grid-column: 2; grid-row: 2 }
+}

@@ -57,26 +57,28 @@ $banner = site_banner($current);
 				<div class="collapse navbar-collapse" id="navbarNavDropdown">
 					<ul class="navbar-nav mx-auto">
 						<li class="nav-item"><a class="nav-link<?= $isActive('/') ?>" href="/">Home</a></li>
-						<li class="nav-item dropdown">
-							<a class="nav-link dropdown-toggle<?= ($isActive('/stables') || $isActive('/handlers') || $isActive('/pets')) ? ' active' : '' ?>" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Stables</a>
-							<ul class="dropdown-menu">
-								<li><a class="dropdown-item" href="/stables">Stables</a></li>
-								<li><hr class="dropdown-divider" /></li>
-								<li><a class="dropdown-item" href="/handlers">Handlers</a></li>
-								<li><a class="dropdown-item" href="/pets">Pets</a></li>
-							</ul>
-						</li>
-						<li class="nav-item dropdown">
-							<a class="nav-link dropdown-toggle<?= $isActive('/breed') ?>" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false">Breeds</a>
-							<ul class="dropdown-menu">
-								<?php foreach (BREED_GROUPS as $i => $group): ?>
-									<?php if ($i > 0): ?><li><hr class="dropdown-divider" /></li><?php endif ?>
-									<?php foreach ($group as $slug): ?>
-										<li><a class="dropdown-item" href="/breeds/<?= $slug ?>"><?= e(BREEDS[$slug]) ?></a></li>
+						<?php // The Stables and Breeds dropdowns, edited at /admin/menus (nav_menu() in includes/breeds.php). ?>
+						<?php foreach (NAV_MENUS as $menuKey => $menuLabel): ?>
+							<?php
+							$menuItems = nav_menu($menuKey);
+							$menuActive = $menuKey === 'breeds' && $isActive('/breed');
+							foreach ($menuItems as $item) {
+								if (!isset($item['divider']) && str_starts_with($item['url'], '/') && $item['url'] !== '/' && $isActive($item['url'])) $menuActive = true;
+							}
+							?>
+							<li class="nav-item dropdown">
+								<a class="nav-link dropdown-toggle<?= $menuActive ? ' active' : '' ?>" href="#" role="button" data-bs-toggle="dropdown" aria-expanded="false"><?= e($menuLabel) ?></a>
+								<ul class="dropdown-menu">
+									<?php foreach ($menuItems as $item): ?>
+										<?php if (isset($item['divider'])): ?>
+											<li><hr class="dropdown-divider" /></li>
+										<?php else: ?>
+											<li><a class="dropdown-item" href="<?= e($item['url']) ?>"<?= str_starts_with($item['url'], '/') ? '' : ' target="_blank" rel="noopener"' ?>><?= e($item['label']) ?></a></li>
+										<?php endif ?>
 									<?php endforeach ?>
-								<?php endforeach ?>
-							</ul>
-						</li>
+								</ul>
+							</li>
+						<?php endforeach ?>
 						<li class="nav-item"><a class="nav-link<?= $isActive('/horses') ?>" href="/horses">Horses</a></li>
 						<li class="nav-item"><a class="nav-link<?= $isActive('/gallery') ?>" href="/gallery">Gallery</a></li>
 					</ul>

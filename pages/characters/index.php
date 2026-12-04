@@ -1,6 +1,6 @@
 <?php
 $breed = (string) ($_GET['breed'] ?? '');
-if ($breed !== '' && !isset(BREEDS[$breed])) {
+if ($breed !== '' && !isset(breeds()[$breed])) {
     $breed = '';
 }
 
@@ -19,13 +19,13 @@ $pageTitle = 'Horses';
 	<div class="d-flex flex-wrap align-items-end justify-content-between gap-3 mb-4">
 		<div>
 			<h1 class="display page-title mb-2">Horses</h1>
-			<p class="caps mb-0"><?= count($characters) ?> <?= count($characters) === 1 ? 'horse' : 'horses' ?><?= $breed ? ' • ' . e(BREEDS[$breed]) : '' ?></p>
+			<p class="caps mb-0"><?= count($characters) ?> <?= count($characters) === 1 ? 'horse' : 'horses' ?><?= $breed ? ' • ' . e(breeds()[$breed]) : '' ?></p>
 		</div>
 		<div class="d-flex flex-wrap gap-3 align-items-center">
 			<form method="get" class="d-flex gap-2">
 				<select class="form-select form-select-sm" name="breed" onchange="this.form.submit()" aria-label="Filter by breed">
 					<option value="">All breeds</option>
-					<?php foreach (BREEDS as $slug => $label): ?>
+					<?php foreach (breeds() as $slug => $label): ?>
 						<option value="<?= e($slug) ?>" <?= $slug === $breed ? 'selected' : '' ?>><?= e($label) ?></option>
 					<?php endforeach ?>
 				</select>

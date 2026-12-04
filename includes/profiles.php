@@ -8,6 +8,7 @@ const PROFILE_TYPES = [
         'table' => 'stables',
         'one' => 'stable',
         'title' => 'Stables',
+        'new_title' => 'New Stablegrounds', // the add page's heading (others say "New Handler" etc.)
         'in_stable' => false,
         'fields' => [
             'description' => ['label' => 'Description', 'type' => 'textarea', 'max' => 20000, 'rows' => 8],
@@ -75,6 +76,6 @@ function render_card(string $url, string $name, ?string $thumbUrl, string $subti
 /** A horse card: name, show name (if any), then breed • sex. Needs id, name, show_name, breed, sex, image, thumb. */
 function horse_card(array $h): void
 {
-    $subtitle = implode(' • ', array_filter([BREEDS[$h['breed']] ?? $h['breed'], $h['sex'] ?? null]));
+    $subtitle = implode(' • ', array_filter([breed_name($h['breed']), $h['sex'] ?? null]));
     render_card('/horses/' . $h['id'], $h['name'], character_thumb_url($h), $subtitle, $h['show_name'] ?? null);
 }

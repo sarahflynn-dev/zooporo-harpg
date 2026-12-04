@@ -65,7 +65,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         redirect("/$slug/$id");
     }
 }
-$pageTitle = $editing ? 'Edit ' . $p['name'] : 'Add a ' . $type['one'];
+$pageTitle = $editing ? 'Edit ' . $p['name'] : ($type['new_title'] ?? 'New ' . ucfirst($type['one']));
 ?>
 <section class="page-section">
 	<h1 class="display page-title mb-4"><?= e($pageTitle) ?></h1>

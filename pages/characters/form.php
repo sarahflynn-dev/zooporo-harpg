@@ -15,6 +15,8 @@ $saved = $c; // the row as stored, for cleaning up replaced files
 // Older stories are plain text; this turns them into paragraphs for the editor.
 $c['story'] = sanitize_literature((string) $c['story']);
 $links = $editing ? load_links($c['id']) : [];
+$lineage = $editing ? load_lineage($c['id']) : [];
+$foals = $editing ? load_foals($c['id']) : [];
 $stables = user_stables($user['id']);
 if (!$editing && isset($_GET['stable'])) {
     $c['stable_id'] = parse_stable_choice($_GET['stable'], $stables)[0]; // "Add a horse" from a stable page
@@ -39,6 +41,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($stableError) $errors[] = $stableError;
     [$links, $linkErrors] = parse_link_rows($_POST['links'] ?? []);
     array_push($errors, ...$linkErrors);
+    [$lineage, $lineageErrors] = parse_lineage($_POST['lineage'] ?? []);
+    array_push($errors, ...$lineageErrors);
+    [$foals, $foalErrors] = parse_foal_rows($_POST['foals'] ?? []);
+    array_push($errors, ...$foalErrors);
     if ($c['name'] === '') $errors[] = 'Give the horse a name.';
     $c['horse_id'] = trim((string) ($_POST['horse_id'] ?? ''));
     if ($c['horse_id'] !== '') {
@@ -50,7 +56,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if ($other = $taken->fetchColumn()) $errors[] = "The Horse ID {$c['horse_id']} is already used by $other.";
         }
     }
-    if (!isset(BREEDS[$c['breed']])) $errors[] = 'Choose a breed.';
+    if (!isset(breeds()[$c['breed']])) $errors[] = 'Choose a breed.';
     if ($c['sex'] !== '' && !in_array($c['sex'], SEXES, true)) $errors[] = 'Choose a valid sex.';
 
     // Base artwork: its own upload, shown by the toggle on the horse's page (not part of the gallery).
@@ -90,6 +96,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $id = (int) db()->lastInsertId();
         }
         save_links($id, $links);
+        save_lineage($id, $lineage);
+        save_foals($id, $foals);
         audit($user, $editing ? 'edited' : 'added', 'horses', $id, $c['name']);
         cleanup_image_files($saved, $img);
         if ($saved['base_image'] !== $baseImage) delete_character_image($saved['base_image']);
@@ -99,7 +107,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$pageTitle = $editing ? 'Edit ' . $c['name'] : 'Add a horse';
+$pageTitle = $editing ? 'Edit ' . $c['name'] : 'New Horse';
 ?>
 <section class="page-section">
 	<h1 class="display page-title mb-4"><?= e($pageTitle) ?></h1>
@@ -127,7 +135,7 @@ $pageTitle = $editing ? 'Edit ' . $c['name'] : 'Add a horse';
 						<label class="caps form-label" for="breed">Breed *</label>
 						<select class="form-select" id="breed" name="breed" required>
 							<option value="">Choose…</option>
-							<?php foreach (BREEDS as $slug => $label): ?>
+							<?php foreach (breeds() as $slug => $label): ?>
 								<option value="<?= e($slug) ?>" <?= $slug === $c['breed'] ? 'selected' : '' ?>><?= e($label) ?></option>
 							<?php endforeach ?>
 						</select>
@@ -184,6 +192,50 @@ $pageTitle = $editing ? 'Edit ' . $c['name'] : 'Add a horse';
 							<?php endforeach ?>
 						</div>
 						<button class="btn-site btn-sm btn-ghost mt-2 link-add" type="button">+ Add link</button>
+					</div>
+
+					<div class="col-12">
+						<details class="form-section" <?= $lineage ? 'open' : '' ?>>
+							<summary class="caps form-label">Lineage</summary>
+							<p class="form-text mt-0">Up to three generations. Replace "Unknown" with any you know; each name can link to that horse's page (on this site or anywhere else), and its phenotype and genotype show when you hover it on the pedigree.</p>
+							<div class="lineage-fields">
+								<?php foreach (LINEAGE_SLOTS as $slot): ?>
+									<?php $entry = $lineage[$slot] ?? []; $relation = e(lineage_relation($slot)); ?>
+									<div class="lineage-field gen-<?= strlen($slot) ?><?= in_array($slot, ['s', 'd'], true) ? ' lineage-side' : '' ?>">
+										<label class="lineage-code caps" for="lineage-<?= $slot ?>" title="<?= e(lineage_relation($slot)) ?>"><?= lineage_label($slot) ?></label>
+										<input class="form-control lineage-name" id="lineage-<?= $slot ?>" name="lineage[<?= $slot ?>][name]" value="<?= e($entry['name'] ?? 'Unknown') ?>" maxlength="80" placeholder="<?= $relation ?>" />
+										<input class="form-control" name="lineage[<?= $slot ?>][url]" value="<?= e($entry['url'] ?? '') ?>" maxlength="500" placeholder="Link (optional)" inputmode="url" aria-label="<?= $relation ?> link" />
+										<input class="form-control" name="lineage[<?= $slot ?>][phenotype]" value="<?= e($entry['phenotype'] ?? '') ?>" maxlength="200" placeholder="Phenotype (optional)" aria-label="<?= $relation ?> phenotype" />
+										<input class="form-control genotype" name="lineage[<?= $slot ?>][genotype]" value="<?= e($entry['genotype'] ?? '') ?>" maxlength="300" placeholder="Genotype (optional)" aria-label="<?= $relation ?> genotype" />
+									</div>
+								<?php endforeach ?>
+							</div>
+						</details>
+					</div>
+
+					<div class="col-12">
+						<details class="form-section" <?= $foals ? 'open' : '' ?>>
+							<summary class="caps form-label">Foals<?= $foals ? ' (' . count($foals) . ')' : '' ?></summary>
+							<p class="form-text mt-0">Add as many as you like. Phenotype and genotype show when someone hovers over the foal.</p>
+							<div class="foal-rows" data-foal-rows>
+								<?php foreach ([...$foals, ['name' => '', 'sex' => '', 'url' => '', 'phenotype' => '', 'genotype' => '']] as $i => $foal): ?>
+									<div class="foal-row">
+										<input class="form-control" name="foals[<?= $i ?>][name]" value="<?= e($foal['name']) ?>" maxlength="80" placeholder="Foal name" aria-label="Foal name" />
+										<select class="form-select" name="foals[<?= $i ?>][sex]" aria-label="Foal sex">
+											<option value="">Sex</option>
+											<?php foreach (SEXES as $sex): ?>
+												<option <?= $sex === ($foal['sex'] ?? '') ? 'selected' : '' ?>><?= $sex ?></option>
+											<?php endforeach ?>
+										</select>
+										<input class="form-control" name="foals[<?= $i ?>][url]" value="<?= e($foal['url'] ?? '') ?>" maxlength="500" placeholder="Link (optional)" inputmode="url" aria-label="Foal link" />
+										<input class="form-control genotype" name="foals[<?= $i ?>][phenotype]" value="<?= e($foal['phenotype'] ?? '') ?>" maxlength="200" placeholder="Phenotype" spellcheck="false" aria-label="Foal phenotype" />
+										<input class="form-control genotype" name="foals[<?= $i ?>][genotype]" value="<?= e($foal['genotype'] ?? '') ?>" maxlength="300" placeholder="Genotype" spellcheck="false" aria-label="Foal genotype" />
+										<button class="btn-site btn-ghost foal-remove" type="button" aria-label="Remove this foal">×</button>
+									</div>
+								<?php endforeach ?>
+							</div>
+							<button class="btn-site btn-sm btn-ghost mt-2 foal-add" type="button">+ Add foal</button>
+						</details>
 					</div>
 				</div>
 			</div>

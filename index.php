@@ -32,6 +32,7 @@ require __DIR__ . '/includes/accounts.php';
 require __DIR__ . '/includes/discord.php';
 require __DIR__ . '/includes/invites.php';
 require __DIR__ . '/includes/links.php';
+require __DIR__ . '/includes/pedigree.php';
 require __DIR__ . '/includes/image_fields.php';
 require __DIR__ . '/includes/profiles.php';
 require __DIR__ . '/includes/audit.php';
@@ -47,8 +48,6 @@ if (is_file(__DIR__ . '/config.php')) {
     require __DIR__ . '/config.php'; // local secrets, see config.example.php
 }
 
-$breedPattern = implode('|', array_keys(BREEDS));
-
 // Pattern => page file in pages/. Captured groups are passed to the page as $params.
 $routes = [
     '#^/$#' => 'home',
@@ -58,7 +57,7 @@ $routes = [
     '#^/(stables|handlers|pets)/(\d+)$#' => 'profiles/show',
     '#^/(stables|handlers|pets)/(\d+)/edit$#' => 'profiles/form',
     '#^/(stables|handlers|pets)/(\d+)/delete$#' => 'profiles/delete',
-    "#^/breeds?/($breedPattern)$#" => 'breed', // /breed/... is the old Flask URL
+    '#^/breeds?/([a-z0-9-]+)$#' => 'breed', // /breed/... is the old Flask URL; unknown breeds 404 there
     '#^/(about|privacy)$#' => 'info',
     '#^/login$#' => 'login',
     '#^/logout$#' => 'logout',
@@ -69,6 +68,8 @@ $routes = [
     '#^/admin/banner$#' => 'admin/banner',
     '#^/admin/featured$#' => 'admin/featured',
     '#^/admin/background$#' => 'admin/background',
+    '#^/admin/breeds$#' => 'admin/breeds',
+    '#^/admin/menus$#' => 'admin/menus',
     '#^/account$#' => 'account/index',
     '#^/account/discord(?:/(callback|disconnect))?$#' => 'account/discord',
     '#^/gallery$#' => 'gallery/index',

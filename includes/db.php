@@ -3,6 +3,8 @@
 
 const DB_PATH = __DIR__ . '/../data/zooporo.sqlite';
 
+require_once __DIR__ . '/breeds.php'; // migration 17 seeds the breeds and menus from it
+
 function db(): PDO
 {
     static $pdo = null;
@@ -246,6 +248,57 @@ function db_migrate(PDO $pdo): void
         // 14: a horse's base artwork (the unedited base/lineart it was made from), shown by a toggle on
         // its page. Kept on the horse, apart from the gallery.
         'ALTER TABLE characters ADD COLUMN base_image TEXT;',
+
+        // 15: a horse's lineage (sire, dam and two more generations; see LINEAGE_SLOTS) and its foals,
+        // each a name with an optional link. Shown in the Lineage and Foals tabs of the horse page.
+        <<<SQL
+        CREATE TABLE character_lineage (
+            character_id INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+            slot         TEXT NOT NULL,
+            name         TEXT NOT NULL,
+            url          TEXT,
+            PRIMARY KEY (character_id, slot)
+        );
+        CREATE TABLE character_foals (
+            id           INTEGER PRIMARY KEY AUTOINCREMENT,
+            character_id INTEGER NOT NULL REFERENCES characters(id) ON DELETE CASCADE,
+            position     INTEGER NOT NULL,
+            name         TEXT NOT NULL,
+            sex          TEXT,
+            url          TEXT,
+            phenotype    TEXT,
+            genotype     TEXT
+        );
+        CREATE INDEX character_foals_character ON character_foals(character_id, position);
+        SQL,
+
+        // 16: a phenotype and genotype for each lineage entry, shown in a popover on the pedigree.
+        <<<SQL
+        ALTER TABLE character_lineage ADD COLUMN phenotype TEXT;
+        ALTER TABLE character_lineage ADD COLUMN genotype TEXT;
+        SQL,
+
+        // 17: breeds and the navbar dropdowns, editable at /admin/breeds and /admin/menus. Filled
+        // with the breeds and menus that used to be written in includes/breeds.php.
+        <<<SQL
+        CREATE TABLE breeds (
+            id       INTEGER PRIMARY KEY AUTOINCREMENT,
+            slug     TEXT NOT NULL UNIQUE,
+            name     TEXT NOT NULL,
+            position INTEGER NOT NULL
+        );
+        CREATE TABLE nav_items (
+            id       INTEGER PRIMARY KEY AUTOINCREMENT,
+            menu     TEXT NOT NULL,
+            position INTEGER NOT NULL,
+            kind     TEXT NOT NULL CHECK (kind IN ('link', 'breed', 'divider')),
+            label    TEXT,
+            url      TEXT,
+            breed    TEXT
+        );
+        CREATE INDEX nav_items_menu ON nav_items(menu, position);
+        SQL . "
+" . breed_seed_sql($pdo),
     ];
 
     $version = (int) $pdo->query('PRAGMA user_version')->fetchColumn();

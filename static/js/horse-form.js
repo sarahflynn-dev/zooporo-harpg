@@ -36,3 +36,40 @@
 
     update();
 })();
+
+// Horse form: foal rows, added one at a time (no limit). Without JavaScript the form shows one blank row.
+(() => {
+    const rows = document.querySelector('[data-foal-rows]');
+    const add = document.querySelector('.foal-add');
+    if (!rows || !add) return;
+    let next = rows.children.length; // keeps field names unique; the server only keeps their order
+
+    add.addEventListener('click', () => {
+        const row = rows.lastElementChild.cloneNode(true);
+        row.querySelectorAll('input, select').forEach((field) => {
+            field.value = '';
+            field.name = field.name.replace(/foals\[\d+\]/, `foals[${next}]`);
+        });
+        next++;
+        rows.append(row);
+        row.querySelector('input').focus();
+    });
+
+    rows.addEventListener('click', (e) => {
+        const button = e.target.closest('.foal-remove');
+        if (!button) return;
+        const row = button.closest('.foal-row');
+        if (rows.children.length > 1) {
+            row.remove();
+        } else {
+            row.querySelectorAll('input, select').forEach((field) => (field.value = '')); // keep one empty row
+        }
+    });
+})();
+
+// Horse form: lineage names start as "Unknown"; clicking into one selects it, so typing replaces it.
+document.querySelectorAll('.lineage-name').forEach((input) => {
+    input.addEventListener('focus', () => {
+        if (input.value.trim().toLowerCase() === 'unknown') input.select();
+    });
+});

@@ -7,12 +7,14 @@ $pageTitle = $c['name'];
 
 $facts = array_filter([
     'Horse ID' => $c['horse_id'],
-    'Breed' => BREEDS[$c['breed']] ?? $c['breed'],
+    'Breed' => breed_name($c['breed']),
     'Stable' => $c['stable_name'],
     'Sex' => $c['sex'],
     'Age' => $c['age'],
 ], fn($v) => $v !== null && $v !== '');
 $links = load_links($c['id']);
+$lineage = load_lineage($c['id']);
+$foals = load_foals($c['id']);
 ?>
 <section class="page-section">
 	<a class="link-arrow plain caps mb-4 d-inline-flex back-link" href="/horses">All horses</a>
@@ -45,7 +47,14 @@ $links = load_links($c['id']);
 		<div class="col-lg-5">
 			<h1 class="display page-title mb-1"><?= e($c['name']) ?></h1>
 			<?php if ($c['show_name']): ?><p class="show-name show-name-lg"><?= e($c['show_name']) ?></p><?php endif ?>
-			<div class="profile-card mt-4">
+			<?php // Info / Lineage / Foals tabs (Bootstrap tabs; without JavaScript only Info shows). ?>
+			<ul class="nav profile-tabs mt-4" role="tablist">
+				<li role="presentation"><button class="caps active" id="tab-info" data-bs-toggle="tab" data-bs-target="#pane-info" type="button" role="tab" aria-controls="pane-info" aria-selected="true">Info</button></li>
+				<li role="presentation"><button class="caps" id="tab-lineage" data-bs-toggle="tab" data-bs-target="#pane-lineage" type="button" role="tab" aria-controls="pane-lineage" aria-selected="false">Lineage</button></li>
+				<li role="presentation"><button class="caps" id="tab-foals" data-bs-toggle="tab" data-bs-target="#pane-foals" type="button" role="tab" aria-controls="pane-foals" aria-selected="false">Foals<?= $foals ? ' <span class="tab-count">' . count($foals) . '</span>' : '' ?></button></li>
+			</ul>
+			<div class="tab-content profile-card profile-card-tabbed">
+			<div class="tab-pane fade show active" id="pane-info" role="tabpanel" aria-labelledby="tab-info" tabindex="0">
 			<dl class="facts">
 				<?php foreach ($facts as $label => $value): ?>
 					<dt class="caps"><?= $label ?></dt>
@@ -76,6 +85,62 @@ $links = load_links($c['id']);
 				<p><?= nl2br(e($c['personality'])) ?></p>
 			<?php endif ?>
 			</div>
+
+			<div class="tab-pane fade" id="pane-lineage" role="tabpanel" aria-labelledby="tab-lineage" tabindex="0">
+					<?php
+					// A pedigree table: the sire's side on top, the dam's below, generations left to right.
+					// Rows follow the cells depth first: row 1 holds Sire, SS and SSS; the next SSD; and so on.
+					// On phones the cells stack into an indented tree (see .pedigree in style.css).
+					$rows = [['s', 'ss', 'sss'], ['ssd'], ['sd', 'sds'], ['sdd'], ['d', 'ds', 'dss'], ['dsd'], ['dd', 'dds'], ['ddd']];
+					?>
+					<table class="pedigree">
+						<caption class="visually-hidden">Lineage of <?= e($c['name']) ?></caption>
+						<tbody>
+							<?php foreach ($rows as $row): ?>
+								<tr>
+									<?php foreach ($row as $slot): ?>
+										<?php
+										$gen = strlen($slot);
+										$entry = $lineage[$slot] ?? null;
+										// Which half of its parent's bracket a cell is: the sire-side ("upper") or dam-side ("lower") child.
+										$half = $gen > 1 ? (str_ends_with($slot, 's') ? 'upper' : 'lower') : 'root';
+										// A popover (Bootstrap) with the phenotype and genotype, on hover or tap.
+										$tip = $entry ? genetics_tip($entry['phenotype'], $entry['genotype']) : '';
+										$known = $entry && strcasecmp($entry['name'], 'Unknown') !== 0;
+										?>
+										<td rowspan="<?= [1 => 4, 2 => 2, 3 => 1][$gen] ?>" class="gen-<?= $gen ?> <?= $half ?>">
+											<div class="ped-card<?= $known ? '' : ' ped-unknown' ?><?= $tip ? ' has-tip' : '' ?>"<?= $tip ? ' data-bs-toggle="popover" data-bs-trigger="hover focus" data-bs-html="true" data-bs-placement="top" data-bs-title="' . e(lineage_relation($slot)) . '" data-bs-content="' . e($tip) . '" tabindex="0"' : '' ?>>
+												<span class="ped-code caps" title="<?= e(lineage_relation($slot)) ?>"><?= lineage_label($slot) ?></span>
+												<span class="ped-name"><?= $entry ? entry_link($entry['name'], $entry['url']) : 'Unknown' ?></span>
+											</div>
+										</td>
+									<?php endforeach ?>
+								</tr>
+							<?php endforeach ?>
+						</tbody>
+					</table>
+			</div>
+
+			<div class="tab-pane fade" id="pane-foals" role="tabpanel" aria-labelledby="tab-foals" tabindex="0">
+				<?php if ($foals): ?>
+					<ul class="foal-list">
+						<?php foreach ($foals as $foal): ?>
+							<?php
+							// The tooltip (Bootstrap, as HTML): phenotype and genotype. Values are escaped here,
+							// and the whole tooltip again for the attribute.
+							$tip = genetics_tip($foal['phenotype'], $foal['genotype']);
+							?>
+							<li class="foal-item"<?= $tip ? ' data-bs-toggle="tooltip" data-bs-html="true" data-bs-placement="top" data-bs-title="' . e($tip) . '" tabindex="0"' : '' ?>>
+								<span class="foal-name"><?= entry_link($foal['name'], $foal['url']) ?></span>
+								<?php if ($foal['sex']): ?><span class="foal-sex caps"><?= e($foal['sex']) ?></span><?php endif ?>
+							</li>
+						<?php endforeach ?>
+					</ul>
+				<?php else: ?>
+					<p class="tab-empty"><?= e($c['name']) ?> has no foals.</p>
+				<?php endif ?>
+			</div>
+			</div>
 			<?php if ($canEdit): ?>
 				<div class="d-flex gap-3 mt-4">
 					<a class="btn-site" href="/horses/<?= $c['id'] ?>/edit">Edit</a>
@@ -90,7 +155,7 @@ $links = load_links($c['id']);
 	<?php if ($c['story']): ?>
 		<?php // Full width below the image and details. sanitize_literature() also turns older plain-text stories into paragraphs. ?>
 		<div class="story-section mt-5">
-			<h2 class="caps story-heading">Story</h2>
+			<h2 class="caps story-heading">Backstory</h2>
 			<div class="story literature"><?= sanitize_literature($c['story']) ?></div>
 		</div>
 	<?php endif ?>

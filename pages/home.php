@@ -59,7 +59,7 @@ if ($collageHorse) {
 					// The round stamp: the featured horse's ID (or its site number) over the badge, its sex below.
 					// Without a horse (or a sex) it keeps the site's name.
 					$stampHorse = $hero['horse'] ?? null;
-					$stampTop = $stampHorse ? ($stampHorse['horse_id'] ?: str_pad((string) $stampHorse['id'], 2, '0', STR_PAD_LEFT)) : 'Zooporo';
+					$stampTop = $stampHorse ? '#' . ($stampHorse['horse_id'] ?: str_pad((string) $stampHorse['id'], 2, '0', STR_PAD_LEFT)) : 'Zooporo';
 					$stampBottom = ($stampHorse['sex'] ?? null) ?: 'HARPG';
 				?>
 				<div class="stamp"><span><?= e(mb_strtoupper($stampTop)) ?><b><i class="icon-badge" aria-hidden="true"></i></b><?= e(mb_strtoupper($stampBottom)) ?></span></div>
@@ -69,14 +69,8 @@ if ($collageHorse) {
 </section>
 
 <section id="gallery" class="olive showcase">
-	<div class="row g-4 align-items-center">
-		<div class="col-lg-3">
-			<h2 class="display showcase-title mb-4">Gallery</h2>
-			<div class="fs-4 mb-4 text-center" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></div>
-			<div class="caps dot-list"><span>Art</span><span>Story</span><span>Horses</span></div>
-		</div>
-		<div class="col-lg-9">
-			<div class="row g-4">
+	<h2 class="display showcase-title text-center mb-4">Gallery</h2>
+	<div class="row g-4 justify-content-center">
 				<?php foreach ($latestArt as $a) artwork_card($a, 'col-6 col-md-3', true); ?>
 				<?php if (!$latestArt): ?>
 					<div class="col-6 col-md-3">
@@ -92,8 +86,6 @@ if ($collageHorse) {
 						<div class="arch"><div class="arch-text"><span class="arch-mark" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></span><span class="arch-btn caps">Full Gallery <span aria-hidden="true">&rarr;</span></span></div></div>
 					</a>
 				</div>
-			</div>
-		</div>
 	</div>
 </section>
 
@@ -108,7 +100,7 @@ if ($collageHorse) {
 					<a class="postage" href="/horses/<?= $collageHorse['id'] ?>" aria-label="Horse ID of <?= e($collageHorse['name']) ?>">
 						<?php // A tag with a ringed handle (the hole shows what's behind it), edged with a dotted line like the old stamp. ?>
 						<svg class="ticket-shape" viewBox="0 0 100 65" aria-hidden="true" focusable="false"><defs><path id="ticket-outline" fill-rule="evenodd" d="M6.5 0H58C66 0 70 4 72.5 10C75 17 80 23 91.3 23A9.7 9.7 0 0 1 91.3 42.4C80 42.4 75 48 72.5 55C70 61 66 65 58 65H6.5A6.5 6.5 0 0 1 0 58.5V6.5A6.5 6.5 0 0 1 6.5 0ZM91.3 24.7A8 8 0 1 0 91.3 40.7A8 8 0 1 0 91.3 24.7Z"/><clipPath id="ticket-clip"><use href="#ticket-outline"/></clipPath></defs><use href="#ticket-outline" class="ticket-fill"/><use href="#ticket-outline" class="ticket-edge"/><path class="ticket-stitch" clip-path="url(#ticket-clip)" d="M6.5 0H58C66 0 70 4 72.5 10C75 17 80 23 91.3 23A9.7 9.7 0 0 1 91.3 42.4C80 42.4 75 48 72.5 55C70 61 66 65 58 65H6.5A6.5 6.5 0 0 1 0 58.5V6.5A6.5 6.5 0 0 1 6.5 0Z"/></svg>
-						<span><?= e($collageHorse['horse_id'] ?: str_pad((string) $collageHorse['id'], 2, '0', STR_PAD_LEFT)) ?></span>
+						<span>#<?= e($collageHorse['horse_id'] ?: str_pad((string) $collageHorse['id'], 2, '0', STR_PAD_LEFT)) ?></span>
 					</a>
 					<?php if ($collageWork): ?>
 						<?php $workImage = artwork_card_image($collageWork); ?>
@@ -142,7 +134,7 @@ if ($collageHorse) {
 							<?php // The owner's Horse ID if set, otherwise the site's own number for the horse. ?>
 							<div class="entry-num"><?= e($h['horse_id'] ?? sprintf('%02d', $h['id'])) ?></div>
 							<h3><?= e($h['name']) ?></h3>
-							<?php $facts = array_filter([BREEDS[$h['breed']] ?? $h['breed'], $h['sex']]); ?>
+							<?php $facts = array_filter([breed_name($h['breed']), $h['sex']]); ?>
 							<div class="caps entry-facts">
 								<?php foreach (array_values($facts) as $i => $fact): ?>
 									<span><?php if ($i): ?><i class="icon-badge entry-sep" aria-hidden="true"></i><?php endif ?><?= e($fact) ?></span>
