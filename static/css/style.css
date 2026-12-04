@@ -907,6 +907,7 @@ a.fig-label:hover { transform: rotate(-2deg) translateY(-3px); box-shadow: 0 12p
 .prestige { margin-bottom: .9rem; padding-bottom: .75rem; border-bottom: 1px solid var(--line-dark) }
 .prestige-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1rem; margin-bottom: .3rem }
 .prestige-value { font-size: .66rem; color: var(--ink-soft) }
+.prestige-rank { opacity: .6 }
 .prestige-bar { height: .45rem; border: 1px solid var(--line-dark); border-radius: 999px; background: rgba(255, 255, 255, .35); overflow: hidden }
 .prestige-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--moss), var(--gold)); transition: width .6s ease }
 .prestige-scale { display: flex; justify-content: space-between; margin-top: .15rem; font-family: var(--sans); font-size: .56rem; letter-spacing: .1em; color: var(--ink-soft) }
