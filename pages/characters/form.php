@@ -48,9 +48,11 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     [$links, $linkErrors] = parse_link_rows($_POST['links'] ?? []);
     array_push($errors, ...$linkErrors);
     [$lineage, $lineageErrors] = parse_lineage($_POST['lineage'] ?? []);
-    $lineage = link_lineage_to_site_horses($lineage, site_horses_for_lineage($editing ? (int) $c['id'] : 0));
+    $siteHorses = site_horses_for_lineage($editing ? (int) $c['id'] : 0);
+    $lineage = link_entries_to_site_horses($lineage, $siteHorses);
     array_push($errors, ...$lineageErrors);
     [$foals, $foalErrors] = parse_foal_rows($_POST['foals'] ?? []);
+    $foals = link_entries_to_site_horses($foals, $siteHorses, withSex: true);
     array_push($errors, ...$foalErrors);
     [$prestige, $prestigeErrors] = parse_prestige($_POST);
     array_push($errors, ...$prestigeErrors);
@@ -262,11 +264,11 @@ $siteHorses = site_horses_for_lineage($editing ? (int) $c['id'] : 0); // lineage
 					<div class="col-12">
 						<details class="form-section" <?= $lineage ? 'open' : '' ?>>
 							<summary class="caps form-label">Lineage</summary>
-							<p class="form-text mt-0">Up to three generations. Start typing a name to pick a horse from this site: it links to their page, and their genetics and known ancestors fill in. Any other name can link anywhere. Phenotype and genotype show when you hover a name on the pedigree.</p>
+							<p class="form-text mt-0">Up to three generations. Type a name, ID or show name to pick a horse from this site: it links to their page, and their genetics and known ancestors fill in. Any other name can link anywhere. Phenotype and genotype show when you hover a name on the pedigree.</p>
 							<?php // Name suggestions: picking a horse on this site fills its link, genetics and ancestors (horse-form.js). ?>
 							<datalist id="site-horses">
 								<?php foreach ($siteHorses as $h): ?>
-									<option value="<?= e($h['name']) ?>" label="<?= e(implode(' · ', array_filter([$h['horse_id'] ? '#' . $h['horse_id'] : null, $h['breed_name']]))) ?>"></option>
+									<option value="<?= e($h['name']) ?>" label="<?= e(implode(' · ', array_filter([$h['horse_id'] ? '#' . $h['horse_id'] : null, $h['show_name'], $h['breed_name']]))) ?>"></option>
 								<?php endforeach ?>
 							</datalist>
 							<script type="application/json" id="site-horses-data"><?= json_encode($siteHorses, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
@@ -289,11 +291,11 @@ $siteHorses = site_horses_for_lineage($editing ? (int) $c['id'] : 0); // lineage
 					<div class="col-12">
 						<details class="form-section" <?= $foals ? 'open' : '' ?>>
 							<summary class="caps form-label">Foals<?= $foals ? ' (' . count($foals) . ')' : '' ?></summary>
-							<p class="form-text mt-0">Add as many as you like. Phenotype and genotype show when someone hovers over the foal.</p>
+							<p class="form-text mt-0">Add as many as you like. Type a foal's name, ID or show name to pick a horse from this site: its page, sex and genetics fill in. Phenotype and genotype show when someone hovers over the foal.</p>
 							<div class="foal-rows" data-foal-rows>
 								<?php foreach ([...$foals, ['name' => '', 'sex' => '', 'url' => '', 'phenotype' => '', 'genotype' => '']] as $i => $foal): ?>
 									<div class="foal-row">
-										<input class="form-control" name="foals[<?= $i ?>][name]" value="<?= e($foal['name']) ?>" maxlength="80" placeholder="Foal name" aria-label="Foal name" />
+										<input class="form-control foal-name" list="site-horses" autocomplete="off" name="foals[<?= $i ?>][name]" value="<?= e($foal['name']) ?>" maxlength="80" placeholder="Foal name" aria-label="Foal name" />
 										<select class="form-select" name="foals[<?= $i ?>][sex]" aria-label="Foal sex">
 											<option value="">Sex</option>
 											<?php foreach (SEXES as $sex): ?>

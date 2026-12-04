@@ -60,8 +60,8 @@ $foals = load_foals($c['id']);
 				<?php // The prestige bar (set on the horse form; see includes/prestige.php). ?>
 				<div class="prestige">
 					<div class="prestige-head">
-						<span class="caps prestige-title">Prestige</span>
-						<span class="prestige-value"><?= e($prestige['text']) ?><?php if ($prestige['rank']): ?> <span class="prestige-rank">(<?= e($prestige['rank']) ?>)</span><?php endif ?></span>
+						<span class="visually-hidden">Prestige:</span>
+						<span class="caps prestige-value"><?= e($prestige['text']) ?><?php if ($prestige['rank']): ?> <span class="prestige-rank">(<?= e($prestige['rank']) ?>)</span><?php endif ?></span>
 					</div>
 					<div class="prestige-bar" role="progressbar" aria-label="Prestige" aria-valuenow="<?= $prestige['value'] ?>" aria-valuemin="<?= (int) $c['prestige_min'] ?>" aria-valuemax="<?= (int) $c['prestige_max'] ?>" aria-valuetext="<?= e($prestige['text'] . ($prestige['rank'] ? " ({$prestige['rank']})" : '')) ?>">
 						<span style="width: <?= $prestige['percent'] ?>%"></span>

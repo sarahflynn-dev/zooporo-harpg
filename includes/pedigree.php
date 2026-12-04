@@ -143,12 +143,13 @@ function genetics_tip(?string $phenotype, ?string $genotype): string
 }
 
 /**
- * The horses on this site, for filling in a lineage: [id, name, horse_id, breed, phenotype,
- * genotype, lineage (slot => entry)], by name. Leaves out $exceptId (the horse being edited).
+ * The horses on this site, for filling in lineages and foals: [id, name, horse_id, show_name, sex,
+ * breed, phenotype, genotype, lineage (slot => entry)], by name. Leaves out $exceptId (the horse
+ * being edited).
  */
 function site_horses_for_lineage(int $exceptId = 0): array
 {
-    $stmt = db()->prepare('SELECT id, name, horse_id, breed, coat AS phenotype, genotype FROM characters WHERE id != ? ORDER BY name COLLATE NOCASE');
+    $stmt = db()->prepare('SELECT id, name, horse_id, show_name, sex, breed, coat AS phenotype, genotype FROM characters WHERE id != ? ORDER BY name COLLATE NOCASE');
     $stmt->execute([$exceptId]);
     $horses = [];
     foreach ($stmt->fetchAll() as $h) $horses[$h['id']] = $h + ['breed_name' => breed_name($h['breed']), 'lineage' => []];
@@ -161,21 +162,40 @@ function site_horses_for_lineage(int $exceptId = 0): array
 }
 
 /**
- * Links lineage entries that have no link to the horse on this site with that exact name (when
- * only one horse has it), so the pedigree links to its page even without the form's autofill.
+ * The site horse something typed refers to: its Horse ID (with or without "#"), its name or its
+ * show name, tried in that order, ignoring case. Null when nothing matches or two horses do.
  */
-function link_lineage_to_site_horses(array $lineage, array $siteHorses): array
+function find_site_horse(string $typed, array $siteHorses): ?array
 {
-    $byName = [];
-    foreach ($siteHorses as $h) $byName[mb_strtolower($h['name'])][] = $h;
-    foreach ($lineage as $slot => $entry) {
-        $matches = $byName[mb_strtolower($entry['name'])] ?? [];
-        if (!$entry['url'] && count($matches) === 1) {
-            $lineage[$slot]['url'] = '/horses/' . $matches[0]['id'];
-            $lineage[$slot]['name'] = $matches[0]['name']; // the horse's own spelling
-        }
+    $key = mb_strtolower(trim($typed));
+    if ($key === '' || $key === 'unknown') return null;
+    $id = ltrim($key, '#');
+    foreach ([fn($h) => $h['horse_id'] !== null && mb_strtolower($h['horse_id']) === $id,
+              fn($h) => mb_strtolower($h['name']) === $key,
+              fn($h) => $h['show_name'] !== null && mb_strtolower($h['show_name']) === $key] as $test) {
+        $matches = array_values(array_filter($siteHorses, $test));
+        if (count($matches) === 1) return $matches[0];
+        if ($matches) return null; // two horses share it: don't guess
     }
-    return $lineage;
+    return null;
+}
+
+/**
+ * Fills in lineage entries or foals that name a horse on this site (by name, ID or show name)
+ * and have no link: links its page, uses its name, and fills an empty phenotype, genotype (and
+ * for foals, sex) from it. This is what the form's autofill does, for when it didn't run.
+ */
+function link_entries_to_site_horses(array $entries, array $siteHorses, bool $withSex = false): array
+{
+    foreach ($entries as $key => $entry) {
+        if ($entry['url'] || !($horse = find_site_horse($entry['name'], $siteHorses))) continue;
+        $entries[$key]['url'] = '/horses/' . $horse['id'];
+        $entries[$key]['name'] = $horse['name'];
+        if (($entry['phenotype'] ?? '') === '') $entries[$key]['phenotype'] = (string) $horse['phenotype'];
+        if (($entry['genotype'] ?? '') === '') $entries[$key]['genotype'] = (string) $horse['genotype'];
+        if ($withSex && ($entry['sex'] ?? '') === '') $entries[$key]['sex'] = (string) $horse['sex'];
+    }
+    return $entries;
 }
 
 /** A name, linked when it has a URL (opens in a new tab). */
