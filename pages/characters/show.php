@@ -24,7 +24,7 @@ $links = load_links($c['id']);
 					<img class="profile-artwork" src="<?= e(character_image_url($c['image'])) ?>" alt="<?= e($c['name']) ?>" data-art="main" />
 					<img class="profile-artwork" src="<?= e(character_image_url($c['base_image'])) ?>" alt="<?= e($c['name']) ?>: base artwork" data-art="base" loading="lazy" hidden />
 					<button class="art-toggle caps" type="button" aria-pressed="false" data-art-toggle>
-						<span data-label-main>Base art</span><span data-label-base hidden>Artwork</span>
+						Official Base
 					</button>
 				</figure>
 			<?php elseif ($c['image'] || $c['base_image']): ?>

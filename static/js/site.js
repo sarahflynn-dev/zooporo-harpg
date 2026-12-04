@@ -27,7 +27,8 @@ document.addEventListener('click', async (e) => {
     }, 1800);
 });
 
-// Horse pages: the toggle at the artwork's bottom right switches between the art and the base artwork.
+// Horse pages: the toggle at the artwork's top right switches between the art and the base artwork.
+// Its label stays the same; aria-pressed (styled as filled) shows whether the base is on.
 document.addEventListener('click', (e) => {
     const button = e.target.closest('[data-art-toggle]');
     if (!button) return;
@@ -35,7 +36,5 @@ document.addEventListener('click', (e) => {
     const showBase = button.getAttribute('aria-pressed') !== 'true';
     figure.querySelector('[data-art="main"]').hidden = showBase;
     figure.querySelector('[data-art="base"]').hidden = !showBase;
-    button.querySelector('[data-label-main]').hidden = showBase;
-    button.querySelector('[data-label-base]').hidden = !showBase;
     button.setAttribute('aria-pressed', String(showBase));
 });

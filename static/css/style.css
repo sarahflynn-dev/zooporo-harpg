@@ -752,14 +752,14 @@ a.fig-label:hover { transform: rotate(-2deg) translateY(-3px); box-shadow: 0 12p
 .arch-btn span { font-size: 1rem; line-height: 1; letter-spacing: 0 }
 .showcase-card:hover .arch-btn { background: var(--paper); border-color: var(--paper); color: var(--olive-2) }
 
-/* Horse page: the art / base art switch, its toggle at the bottom right of the picture */
+/* Horse page: the art / base art switch, its toggle at the top right of the picture */
 .art-switch { position: relative; display: table; margin: 0; max-width: 100% }
-.art-toggle { position: absolute; right: .6rem; bottom: .6rem; font-family: var(--sans); font-size: .62rem; font-weight: 500;
+.art-toggle { position: absolute; right: .6rem; top: .6rem; font-family: var(--sans); font-size: .62rem; font-weight: 500;
     letter-spacing: .14em; color: var(--ink); background: rgba(232, 227, 214, .88); border: 1px solid var(--line-dark);
     border-radius: 999px; padding: .45rem .9rem; box-shadow: 0 4px 12px -4px rgba(35, 38, 27, .35); backdrop-filter: blur(4px);
     transition: background .2s ease, color .2s ease }
-.art-toggle:hover, .art-toggle[aria-pressed="true"] { background: var(--moss); border-color: var(--moss); color: var(--paper) }
-.art-toggle [hidden] { display: none }
+.art-toggle:hover { border-color: var(--moss) }
+.art-toggle[aria-pressed="true"] { background: var(--moss); border-color: var(--moss); color: var(--paper) }
 
 /* Horse form: the current base artwork */
 .base-art-current { display: flex; align-items: center; gap: 1rem }
