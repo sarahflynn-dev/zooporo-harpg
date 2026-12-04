@@ -1,5 +1,6 @@
 <?php
-// Admin-only: list accounts; revoke or restore an account's ability to add horses.
+// Admin-only: list accounts; revoke or restore an account's ability to add horses; make accounts
+// admins or take that away (never your own, so there's always at least one admin).
 // (New accounts come in through invite codes and start out approved.)
 $admin = require_admin();
 
@@ -31,6 +32,24 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             if (!$target['is_admin']) {
                 db()->prepare('UPDATE users SET approved_at = NULL WHERE id = ?')->execute([$id]);
                 flash($target['username'] . ' can no longer add or edit horses.');
+            }
+            break;
+
+        case 'promote':
+            // Admins are approved too (like bin/user.php admin).
+            if (!$target['is_admin']) {
+                db()->prepare('UPDATE users SET is_admin = 1, approved_at = COALESCE(approved_at, CURRENT_TIMESTAMP) WHERE id = ?')->execute([$id]);
+                audit($admin, 'made admin', 'accounts', $id, $target['username']);
+                flash($target['username'] . ' is now an admin.');
+            }
+            break;
+
+        case 'demote':
+            // Not yourself: that keeps at least one admin, and you from locking yourself out.
+            if ($target['is_admin'] && $target['id'] !== $admin['id']) {
+                db()->prepare('UPDATE users SET is_admin = 0 WHERE id = ?')->execute([$id]);
+                audit($admin, 'removed admin', 'accounts', $id, $target['username']);
+                flash($target['username'] . ' is no longer an admin. Their account stays approved.');
             }
             break;
     }
@@ -91,7 +110,19 @@ $pageTitle = 'Accounts';
 						<td><?= e($a['email'] ?? '—') ?></td>
 						<td><?= (int) $a['horses'] ?></td>
 						<td><?= e(date('M j, Y', strtotime($a['approved_at']))) ?></td>
-						<td class="text-end"><?= $a['is_admin'] ? '' : $button($a['id'], 'revoke', 'Revoke', 'btn-ghost', 'Revoke approval for ' . $a['username'] . '? Their horses stay up, but they can\'t add or edit any.') ?></td>
+						<td class="text-end text-nowrap">
+							<?php if ($a['is_admin']): ?>
+								<?php if ($a['id'] === $admin['id']): ?>
+									<span class="form-text">You</span>
+								<?php else: ?>
+									<?= $button($a['id'], 'demote', 'Remove admin', 'btn-ghost', 'Remove admin from ' . $a['username'] . '? They keep their account and horses, but lose the admin pages.') ?>
+								<?php endif ?>
+							<?php else: ?>
+								<?= $button($a['id'], 'promote', 'Make admin', 'btn-ghost', 'Make ' . $a['username'] . ' an admin? They can manage accounts, invites and site settings, and edit any page text.') ?>
+								<?php // \x27 is an apostrophe inside the confirm() JavaScript string. ?>
+								<?= $button($a['id'], 'revoke', 'Revoke', 'btn-ghost', 'Revoke approval for ' . $a['username'] . '? Their horses stay up, but they can\x27t add or edit any.') ?>
+							<?php endif ?>
+						</td>
 					</tr>
 				<?php endforeach ?>
 			</tbody>

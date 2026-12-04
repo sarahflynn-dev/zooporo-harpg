@@ -68,9 +68,9 @@ $pageTitle = 'Audit log';
 						<tr>
 							<td class="text-nowrap"><?= e(date('M j, Y H:i', strtotime($r['created_at']))) ?></td>
 							<td><a href="/admin/log?user=<?= e(urlencode($r['username'])) ?>"><?= e($r['username']) ?></a></td>
-							<td><span class="caps audit-action audit-<?= e($r['action']) ?>"><?= e($r['action']) ?></span></td>
+							<td><span class="caps audit-action audit-<?= e(str_replace(' ', '-', $r['action'])) ?>"><?= e($r['action']) ?></span></td>
 							<td><?= e(AUDIT_TYPES[$r['entity_type']] ?? $r['entity_type']) ?></td>
-							<td><?= $r['live_id'] ? '<a href="/' . e($r['entity_type']) . '/' . (int) $r['entity_id'] . '">' . e($r['entity_name']) . '</a>' : e($r['entity_name']) . ' <span class="opacity-50">(gone)</span>' ?></td>
+							<td><?= $r['entity_type'] === 'accounts' ? e($r['entity_name']) : ($r['live_id'] ? '<a href="/' . e($r['entity_type']) . '/' . (int) $r['entity_id'] . '">' . e($r['entity_name']) . '</a>' : e($r['entity_name']) . ' <span class="opacity-50">(gone)</span>') ?></td>
 						</tr>
 					<?php endforeach ?>
 				</tbody>

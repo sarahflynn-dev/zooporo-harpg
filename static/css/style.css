@@ -625,6 +625,8 @@ footer a:hover { color: var(--gold) }
 .audit-added { color: var(--moss) }
 .audit-edited { color: var(--ink-soft) }
 .audit-deleted { color: #8a3324 }
+.audit-made-admin { color: var(--gold) }
+.audit-removed-admin { color: #8a3324 }
 
 /* ---------- Gallery ---------- */
 /* Cards for pieces with no picture show the title inside the arch */
