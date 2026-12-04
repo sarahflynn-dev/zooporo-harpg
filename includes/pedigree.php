@@ -142,6 +142,42 @@ function genetics_tip(?string $phenotype, ?string $genotype): string
     ]));
 }
 
+/**
+ * The horses on this site, for filling in a lineage: [id, name, horse_id, breed, phenotype,
+ * genotype, lineage (slot => entry)], by name. Leaves out $exceptId (the horse being edited).
+ */
+function site_horses_for_lineage(int $exceptId = 0): array
+{
+    $stmt = db()->prepare('SELECT id, name, horse_id, breed, coat AS phenotype, genotype FROM characters WHERE id != ? ORDER BY name COLLATE NOCASE');
+    $stmt->execute([$exceptId]);
+    $horses = [];
+    foreach ($stmt->fetchAll() as $h) $horses[$h['id']] = $h + ['breed_name' => breed_name($h['breed']), 'lineage' => []];
+    foreach (db()->query('SELECT character_id, slot, name, url, phenotype, genotype FROM character_lineage') as $row) {
+        if (isset($horses[$row['character_id']])) {
+            $horses[$row['character_id']]['lineage'][$row['slot']] = ['name' => $row['name'], 'url' => $row['url'], 'phenotype' => $row['phenotype'], 'genotype' => $row['genotype']];
+        }
+    }
+    return array_values($horses);
+}
+
+/**
+ * Links lineage entries that have no link to the horse on this site with that exact name (when
+ * only one horse has it), so the pedigree links to its page even without the form's autofill.
+ */
+function link_lineage_to_site_horses(array $lineage, array $siteHorses): array
+{
+    $byName = [];
+    foreach ($siteHorses as $h) $byName[mb_strtolower($h['name'])][] = $h;
+    foreach ($lineage as $slot => $entry) {
+        $matches = $byName[mb_strtolower($entry['name'])] ?? [];
+        if (!$entry['url'] && count($matches) === 1) {
+            $lineage[$slot]['url'] = '/horses/' . $matches[0]['id'];
+            $lineage[$slot]['name'] = $matches[0]['name']; // the horse's own spelling
+        }
+    }
+    return $lineage;
+}
+
 /** A name, linked when it has a URL (opens in a new tab). */
 function entry_link(string $name, ?string $url): string
 {

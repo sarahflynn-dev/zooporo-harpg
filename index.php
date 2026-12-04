@@ -33,6 +33,7 @@ require __DIR__ . '/includes/discord.php';
 require __DIR__ . '/includes/invites.php';
 require __DIR__ . '/includes/links.php';
 require __DIR__ . '/includes/pedigree.php';
+require __DIR__ . '/includes/prestige.php';
 require __DIR__ . '/includes/image_fields.php';
 require __DIR__ . '/includes/profiles.php';
 require __DIR__ . '/includes/audit.php';

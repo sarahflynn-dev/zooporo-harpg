@@ -10,6 +10,7 @@ $facts = array_filter([
     'Breed' => breed_name($c['breed']),
     'Stable' => $c['stable_name'],
     'Sex' => $c['sex'],
+    'Height' => $c['height'],
     'Age' => $c['age'],
 ], fn($v) => $v !== null && $v !== '');
 $links = load_links($c['id']);
@@ -55,6 +56,19 @@ $foals = load_foals($c['id']);
 			</ul>
 			<div class="tab-content profile-card profile-card-tabbed">
 			<div class="tab-pane fade show active" id="pane-info" role="tabpanel" aria-labelledby="tab-info" tabindex="0">
+			<?php if ($prestige = prestige_display($c)): ?>
+				<?php // The prestige bar (set on the horse form; see includes/prestige.php). ?>
+				<div class="prestige">
+					<div class="prestige-head">
+						<span class="caps prestige-title">Prestige</span>
+						<span class="prestige-value"><?= e($prestige['text']) ?><?php if ($prestige['rank']): ?> <span class="prestige-rank">(<?= e($prestige['rank']) ?>)</span><?php endif ?></span>
+					</div>
+					<div class="prestige-bar" role="progressbar" aria-label="Prestige" aria-valuenow="<?= $prestige['value'] ?>" aria-valuemin="<?= (int) $c['prestige_min'] ?>" aria-valuemax="<?= (int) $c['prestige_max'] ?>" aria-valuetext="<?= e($prestige['text'] . ($prestige['rank'] ? " ({$prestige['rank']})" : '')) ?>">
+						<span style="width: <?= $prestige['percent'] ?>%"></span>
+					</div>
+					<div class="prestige-scale"><span><?= $prestige['min'] ?></span><span><?= $prestige['max'] ?></span></div>
+				</div>
+			<?php endif ?>
 			<dl class="facts">
 				<?php foreach ($facts as $label => $value): ?>
 					<dt class="caps"><?= $label ?></dt>
@@ -83,6 +97,10 @@ $foals = load_foals($c['id']);
 			<?php if ($c['personality']): ?>
 				<h2 class="caps mt-4 mb-2">Personality</h2>
 				<p><?= nl2br(e($c['personality'])) ?></p>
+			<?php endif ?>
+			<?php if ($otherInfo = sanitize_literature((string) ($c['other_info'] ?? ''))): ?>
+				<h2 class="caps mt-4 mb-2">Other</h2>
+				<div class="literature other-info"><?= $otherInfo ?></div>
 			<?php endif ?>
 			</div>
 

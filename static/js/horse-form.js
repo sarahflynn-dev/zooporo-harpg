@@ -73,3 +73,60 @@ document.querySelectorAll('.lineage-name').forEach((input) => {
         if (input.value.trim().toLowerCase() === 'unknown') input.select();
     });
 });
+
+// Horse form: lineage autofill. Picking (or typing) the exact name of a horse on this site links it
+// to that horse's page and fills in its phenotype and genotype where they're empty. Its own known
+// ancestors fill the slots behind it that still say "Unknown": choosing Dunphrey as Sire fills SS
+// with Dunphrey's sire, SD with his dam, and so on. Nothing you've typed is replaced.
+(() => {
+    const data = document.getElementById('site-horses-data');
+    const note = document.querySelector('[data-lineage-note]');
+    if (!data) return;
+    const horses = JSON.parse(data.textContent);
+    const byName = new Map();
+    horses.forEach((h) => {
+        const key = h.name.trim().toLowerCase();
+        if (!byName.has(key)) byName.set(key, h); // the first horse with that name
+    });
+    const field = (slot, part) => document.querySelector(`[name="lineage[${slot}][${part}]"]`);
+    const isUnknown = (value) => ['', 'unknown'].includes(value.trim().toLowerCase());
+    const fillIfEmpty = (input, value) => {
+        if (input && value && input.value.trim() === '') input.value = value;
+    };
+
+    function fill(nameInput) {
+        const horse = byName.get(nameInput.value.trim().toLowerCase());
+        if (!horse) return;
+        const slot = nameInput.dataset.slot;
+        nameInput.value = horse.name; // the horse's own spelling
+        const url = field(slot, 'url');
+        if (url && (url.value.trim() === '' || url.value.startsWith('/horses/'))) url.value = `/horses/${horse.id}`;
+        fillIfEmpty(field(slot, 'phenotype'), horse.phenotype);
+        fillIfEmpty(field(slot, 'genotype'), horse.genotype);
+
+        // The horse's ancestors, moved back a generation: its "s" becomes this slot + "s".
+        let filled = 0;
+        Object.entries(horse.lineage || {}).forEach(([theirSlot, entry]) => {
+            const target = slot + theirSlot;
+            const targetName = field(target, 'name');
+            if (target.length > 3 || !targetName || !isUnknown(targetName.value)) return;
+            targetName.value = entry.name;
+            fillIfEmpty(field(target, 'url'), entry.url);
+            fillIfEmpty(field(target, 'phenotype'), entry.phenotype);
+            fillIfEmpty(field(target, 'genotype'), entry.genotype);
+            filled++;
+        });
+        if (note) {
+            note.textContent = `${horse.name} is linked to their page` + (filled ? `, and ${filled} of their ancestors were filled in.` : '.');
+            note.hidden = false;
+        }
+    }
+
+    document.querySelectorAll('.lineage-name').forEach((input) => {
+        input.addEventListener('change', () => fill(input));
+        // Choosing from the suggestion list fires "input" with the whole name at once.
+        input.addEventListener('input', (e) => {
+            if (e.inputType === 'insertReplacementText' || e.inputType === undefined) fill(input);
+        });
+    });
+})();

@@ -901,3 +901,20 @@ a.fig-label:hover { transform: rotate(-2deg) translateY(-3px); box-shadow: 0 12p
     .menu-row-link > input { grid-column: 1 }
     .menu-row-link > .menu-tools { grid-column: 2; grid-row: 2 }
 }
+.lineage-filled { color: var(--moss); margin-top: -.2rem }
+
+/* Horse page: the prestige bar at the top of the Info tab */
+.prestige { margin-bottom: 1.4rem; padding-bottom: 1.2rem; border-bottom: 1px dashed var(--line-dark) }
+.prestige-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1rem; margin-bottom: .5rem }
+.prestige-title { font-size: .66rem; color: var(--ink-soft) }
+.prestige-value { font-family: var(--serif); font-size: 1.2rem; color: var(--ink) }
+.prestige-rank { color: var(--ink-soft); font-style: italic }
+.prestige-bar { height: .6rem; border: 1px solid var(--line-dark); border-radius: 999px; background: rgba(255, 255, 255, .35); overflow: hidden }
+.prestige-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--moss), var(--gold)); transition: width .6s ease }
+.prestige-scale { display: flex; justify-content: space-between; margin-top: .3rem; font-family: var(--sans); font-size: .6rem; letter-spacing: .1em; color: var(--ink-soft) }
+
+/* Horse form: the shorter "Other" editor; horse page: its text in the Info tab */
+.editor-short .rich-area { min-height: 9rem }
+.editor-short textarea { min-height: 9rem }
+.other-info { font-size: 1.05rem }
+.other-info > :last-child { margin-bottom: 0 }

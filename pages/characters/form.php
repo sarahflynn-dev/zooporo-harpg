@@ -4,8 +4,9 @@
 $user = require_approved();
 $editing = isset($params[0]);
 
-$c = ['name' => '', 'horse_id' => '', 'show_name' => '', 'stable_id' => null, 'breed' => '', 'sex' => '', 'age' => '', 'coat' => '', 'genotype' => '',
-      'personality' => '', 'story' => '', 'image' => null, 'thumb' => null, 'thumb_source' => null, 'thumb_crop' => null, 'base_image' => null];
+$c = ['name' => '', 'horse_id' => '', 'show_name' => '', 'stable_id' => null, 'breed' => '', 'sex' => '', 'height' => '', 'age' => '', 'coat' => '', 'genotype' => '',
+      'personality' => '', 'other_info' => '', 'story' => '',
+      'prestige' => null, 'prestige_min' => null, 'prestige_max' => null, 'prestige_label' => null, 'prestige_position' => null, 'prestige_rank' => null, 'image' => null, 'thumb' => null, 'thumb_source' => null, 'thumb_crop' => null, 'base_image' => null];
 if ($editing) {
     $stmt = db()->prepare('SELECT * FROM characters WHERE id = ? AND user_id = ?');
     $stmt->execute([$params[0], $user['id']]);
@@ -14,6 +15,7 @@ if ($editing) {
 $saved = $c; // the row as stored, for cleaning up replaced files
 // Older stories are plain text; this turns them into paragraphs for the editor.
 $c['story'] = sanitize_literature((string) $c['story']);
+$c['other_info'] = sanitize_literature((string) ($c['other_info'] ?? ''));
 $links = $editing ? load_links($c['id']) : [];
 $lineage = $editing ? load_lineage($c['id']) : [];
 $foals = $editing ? load_foals($c['id']) : [];
@@ -25,15 +27,19 @@ if (!$editing && isset($_GET['stable'])) {
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $limits = ['name' => 80, 'show_name' => 120, 'age' => 40, 'coat' => 200, 'genotype' => 300, 'personality' => 2000];
+    $limits = ['name' => 80, 'show_name' => 120, 'height' => 30, 'age' => 40, 'coat' => 200, 'genotype' => 300, 'personality' => 2000];
     $labels = ['coat' => 'Phenotype', 'show_name' => 'Show name']; // the coat column is labeled Phenotype
-    foreach (['name', 'show_name', 'breed', 'sex', 'age', 'coat', 'genotype', 'personality'] as $field) {
+    foreach (['name', 'show_name', 'breed', 'sex', 'height', 'age', 'coat', 'genotype', 'personality'] as $field) {
         $c[$field] = trim((string) ($_POST[$field] ?? ''));
         if (isset($limits[$field]) && mb_strlen($c[$field]) > $limits[$field]) {
             $errors[] = ($labels[$field] ?? ucfirst($field)) . " can be at most {$limits[$field]} characters.";
         }
     }
     $c['story'] = sanitize_literature((string) ($_POST['story'] ?? ''));
+    $c['other_info'] = sanitize_literature((string) ($_POST['other_info'] ?? ''));
+    if ($c['other_info'] && mb_strlen(html_entity_decode(strip_tags($c['other_info']), ENT_QUOTES | ENT_HTML5)) > 10000) {
+        $errors[] = 'Other can be at most 10,000 characters.';
+    }
     if ($c['story'] && mb_strlen(html_entity_decode(strip_tags($c['story']), ENT_QUOTES | ENT_HTML5)) > 20000) {
         $errors[] = 'The story can be at most 20,000 characters.';
     }
@@ -42,9 +48,17 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     [$links, $linkErrors] = parse_link_rows($_POST['links'] ?? []);
     array_push($errors, ...$linkErrors);
     [$lineage, $lineageErrors] = parse_lineage($_POST['lineage'] ?? []);
+    $lineage = link_lineage_to_site_horses($lineage, site_horses_for_lineage($editing ? (int) $c['id'] : 0));
     array_push($errors, ...$lineageErrors);
     [$foals, $foalErrors] = parse_foal_rows($_POST['foals'] ?? []);
     array_push($errors, ...$foalErrors);
+    [$prestige, $prestigeErrors] = parse_prestige($_POST);
+    array_push($errors, ...$prestigeErrors);
+    $c = array_merge($c, $prestige);
+    // Keep what was typed when the form comes back with errors.
+    foreach (['value' => 'prestige', 'min' => 'prestige_min', 'max' => 'prestige_max'] as $field => $column) {
+        if ($prestigeErrors) $c[$column] = trim((string) ($_POST["prestige_$field"] ?? ''));
+    }
     if ($c['name'] === '') $errors[] = 'Give the horse a name.';
     $c['horse_id'] = trim((string) ($_POST['horse_id'] ?? ''));
     if ($c['horse_id'] !== '') {
@@ -81,20 +95,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $baseImage = $newBase ?? (!empty($_POST['remove_base_image']) ? null : $saved['base_image']);
 
     if (!$errors) {
-        $values = [$c['name'], $c['horse_id'] ?: null, $c['show_name'] ?: null, $c['stable_id'], $c['breed'], $c['sex'] ?: null, $c['age'] ?: null, $c['coat'] ?: null,
+        $values = [$c['name'], $c['horse_id'] ?: null, $c['show_name'] ?: null, $c['stable_id'], $c['breed'], $c['sex'] ?: null, $c['height'] ?: null, $c['age'] ?: null, $c['coat'] ?: null,
                    $c['genotype'] ?: null, $c['personality'] ?: null, $c['story'] ?: null,
                    $img['image'], $img['thumb'], $img['thumb_source'], $img['thumb_crop'], $baseImage];
         if ($editing) {
-            db()->prepare('UPDATE characters SET name = ?, horse_id = ?, show_name = ?, stable_id = ?, breed = ?, sex = ?, age = ?, coat = ?, genotype = ?, personality = ?, story = ?,
+            db()->prepare('UPDATE characters SET name = ?, horse_id = ?, show_name = ?, stable_id = ?, breed = ?, sex = ?, height = ?, age = ?, coat = ?, genotype = ?, personality = ?, story = ?,
                 image = ?, thumb = ?, thumb_source = ?, thumb_crop = ?, base_image = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?')
                 ->execute([...$values, $c['id'], $user['id']]);
             $id = $c['id'];
         } else {
-            db()->prepare('INSERT INTO characters (name, horse_id, show_name, stable_id, breed, sex, age, coat, genotype, personality, story, image, thumb, thumb_source, thumb_crop, base_image, user_id)
-                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
+            db()->prepare('INSERT INTO characters (name, horse_id, show_name, stable_id, breed, sex, height, age, coat, genotype, personality, story, image, thumb, thumb_source, thumb_crop, base_image, user_id)
+                VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)')
                 ->execute([...$values, $user['id']]);
             $id = (int) db()->lastInsertId();
         }
+        db()->prepare('UPDATE characters SET prestige = ?, prestige_min = ?, prestige_max = ?, prestige_label = ?, prestige_position = ?, prestige_rank = ?, other_info = ? WHERE id = ?')
+            ->execute([...array_values($prestige), $c['other_info'] ?: null, $id]);
         save_links($id, $links);
         save_lineage($id, $lineage);
         save_foals($id, $foals);
@@ -108,6 +124,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 }
 
 $pageTitle = $editing ? 'Edit ' . $c['name'] : 'New Horse';
+$siteHorses = site_horses_for_lineage($editing ? (int) $c['id'] : 0); // lineage name suggestions and autofill
 ?>
 <section class="page-section">
 	<h1 class="display page-title mb-4"><?= e($pageTitle) ?></h1>
@@ -157,6 +174,10 @@ $pageTitle = $editing ? 'Edit ' . $c['name'] : 'New Horse';
 						<label class="caps form-label" for="age">Age</label>
 						<input class="form-control" id="age" name="age" value="<?= e($c['age']) ?>" maxlength="40" placeholder="e.g. 7 years" />
 					</div>
+					<div class="col-md-6">
+						<label class="caps form-label" for="height">Height</label>
+						<input class="form-control" id="height" name="height" value="<?= e($c['height'] ?? '') ?>" maxlength="30" placeholder="e.g. 16.2 hh" />
+					</div>
 					<div class="col-12">
 						<label class="caps form-label" for="coat">Phenotype</label>
 						<div class="input-group">
@@ -174,6 +195,11 @@ $pageTitle = $editing ? 'Edit ' . $c['name'] : 'New Horse';
 					<div class="col-12">
 						<label class="caps form-label" for="personality">Personality</label>
 						<textarea class="form-control" id="personality" name="personality" rows="3" maxlength="2000"><?= e($c['personality']) ?></textarea>
+					</div>
+					<div class="col-12 editor-short">
+						<label class="caps form-label" for="other_info">Other</label>
+						<p class="form-text mt-0">Anything else, with formatting. Shown under Personality; leave it empty to hide it.</p>
+						<?php $editorName = 'other_info'; $editorLabel = 'Other'; $editorValue = $c['other_info']; require __DIR__ . '/../_rich_editor.php'; ?>
 					</div>
 					<div class="col-12">
 						<label class="caps form-label" for="story">Story &amp; background</label>
@@ -195,15 +221,62 @@ $pageTitle = $editing ? 'Edit ' . $c['name'] : 'New Horse';
 					</div>
 
 					<div class="col-12">
+						<?php $hasPrestige = ($c['prestige'] ?? null) !== null && $c['prestige'] !== ''; ?>
+						<details class="form-section" <?= $hasPrestige ? 'open' : '' ?>>
+							<summary class="caps form-label">Prestige</summary>
+							<p class="form-text mt-0">A progress bar at the top of the horse's info. The bar fills from the minimum to the maximum. Leave Prestige empty to hide it.</p>
+							<div class="row g-3 prestige-fields">
+								<div class="col-sm-4">
+									<label class="caps form-label" for="prestige_value">Prestige</label>
+									<input class="form-control" id="prestige_value" name="prestige_value" value="<?= e((string) ($c['prestige'] ?? '')) ?>" inputmode="numeric" placeholder="e.g. 400" />
+								</div>
+								<div class="col-6 col-sm-4">
+									<label class="caps form-label" for="prestige_min">Minimum</label>
+									<input class="form-control" id="prestige_min" name="prestige_min" value="<?= e((string) ($c['prestige_min'] ?? '0')) ?>" inputmode="numeric" placeholder="0" />
+								</div>
+								<div class="col-6 col-sm-4">
+									<label class="caps form-label" for="prestige_max">Maximum</label>
+									<input class="form-control" id="prestige_max" name="prestige_max" value="<?= e((string) ($c['prestige_max'] ?? '1000')) ?>" inputmode="numeric" placeholder="e.g. 1000" />
+								</div>
+								<div class="col-sm-4">
+									<label class="caps form-label" for="prestige_label">Name</label>
+									<input class="form-control" id="prestige_label" name="prestige_label" value="<?= e($c['prestige_label'] ?? 'XP') ?>" maxlength="20" placeholder="e.g. XP or Level" />
+								</div>
+								<div class="col-sm-8">
+									<label class="caps form-label" for="prestige_position">Position</label>
+									<select class="form-select" id="prestige_position" name="prestige_position">
+										<?php foreach (PRESTIGE_LABEL_POSITIONS as $key => $label): ?>
+											<option value="<?= $key ?>" <?= ($c['prestige_position'] ?? 'suffix') === $key ? 'selected' : '' ?>><?= e($label) ?></option>
+										<?php endforeach ?>
+									</select>
+								</div>
+								<div class="col-12">
+									<label class="caps form-label" for="prestige_rank">Rank</label>
+									<input class="form-control" id="prestige_rank" name="prestige_rank" value="<?= e($c['prestige_rank'] ?? '') ?>" maxlength="60" placeholder="optional, e.g. Noble Merit" />
+									<div class="form-text">Shown in parentheses after the prestige: 400 XP (Noble Merit).</div>
+								</div>
+							</div>
+						</details>
+					</div>
+
+					<div class="col-12">
 						<details class="form-section" <?= $lineage ? 'open' : '' ?>>
 							<summary class="caps form-label">Lineage</summary>
-							<p class="form-text mt-0">Up to three generations. Replace "Unknown" with any you know; each name can link to that horse's page (on this site or anywhere else), and its phenotype and genotype show when you hover it on the pedigree.</p>
+							<p class="form-text mt-0">Up to three generations. Start typing a name to pick a horse from this site: it links to their page, and their genetics and known ancestors fill in. Any other name can link anywhere. Phenotype and genotype show when you hover a name on the pedigree.</p>
+							<?php // Name suggestions: picking a horse on this site fills its link, genetics and ancestors (horse-form.js). ?>
+							<datalist id="site-horses">
+								<?php foreach ($siteHorses as $h): ?>
+									<option value="<?= e($h['name']) ?>" label="<?= e(implode(' · ', array_filter([$h['horse_id'] ? '#' . $h['horse_id'] : null, $h['breed_name']]))) ?>"></option>
+								<?php endforeach ?>
+							</datalist>
+							<script type="application/json" id="site-horses-data"><?= json_encode($siteHorses, JSON_HEX_TAG | JSON_HEX_AMP | JSON_HEX_APOS | JSON_HEX_QUOT | JSON_UNESCAPED_UNICODE) ?></script>
+							<p class="form-text lineage-filled" data-lineage-note hidden role="status"></p>
 							<div class="lineage-fields">
 								<?php foreach (LINEAGE_SLOTS as $slot): ?>
 									<?php $entry = $lineage[$slot] ?? []; $relation = e(lineage_relation($slot)); ?>
 									<div class="lineage-field gen-<?= strlen($slot) ?><?= in_array($slot, ['s', 'd'], true) ? ' lineage-side' : '' ?>">
 										<label class="lineage-code caps" for="lineage-<?= $slot ?>" title="<?= e(lineage_relation($slot)) ?>"><?= lineage_label($slot) ?></label>
-										<input class="form-control lineage-name" id="lineage-<?= $slot ?>" name="lineage[<?= $slot ?>][name]" value="<?= e($entry['name'] ?? 'Unknown') ?>" maxlength="80" placeholder="<?= $relation ?>" />
+										<input class="form-control lineage-name" list="site-horses" autocomplete="off" data-slot="<?= $slot ?>" id="lineage-<?= $slot ?>" name="lineage[<?= $slot ?>][name]" value="<?= e($entry['name'] ?? 'Unknown') ?>" maxlength="80" placeholder="<?= $relation ?>" />
 										<input class="form-control" name="lineage[<?= $slot ?>][url]" value="<?= e($entry['url'] ?? '') ?>" maxlength="500" placeholder="Link (optional)" inputmode="url" aria-label="<?= $relation ?> link" />
 										<input class="form-control" name="lineage[<?= $slot ?>][phenotype]" value="<?= e($entry['phenotype'] ?? '') ?>" maxlength="200" placeholder="Phenotype (optional)" aria-label="<?= $relation ?> phenotype" />
 										<input class="form-control genotype" name="lineage[<?= $slot ?>][genotype]" value="<?= e($entry['genotype'] ?? '') ?>" maxlength="300" placeholder="Genotype (optional)" aria-label="<?= $relation ?> genotype" />

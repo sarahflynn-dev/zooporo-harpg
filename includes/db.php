@@ -299,6 +299,23 @@ function db_migrate(PDO $pdo): void
         CREATE INDEX nav_items_menu ON nav_items(menu, position);
         SQL . "
 " . breed_seed_sql($pdo),
+
+        // 18: a horse's height (free text, e.g. "16.2 hh"), shown under Sex on its page.
+        'ALTER TABLE characters ADD COLUMN height TEXT;',
+
+        // 19: a horse's prestige bar (includes/prestige.php): the number, its scale, its name
+        // ("XP", "Level"), whether the name goes before or after the number, and an optional rank.
+        <<<SQL
+        ALTER TABLE characters ADD COLUMN prestige INTEGER;
+        ALTER TABLE characters ADD COLUMN prestige_min INTEGER;
+        ALTER TABLE characters ADD COLUMN prestige_max INTEGER;
+        ALTER TABLE characters ADD COLUMN prestige_label TEXT;
+        ALTER TABLE characters ADD COLUMN prestige_position TEXT;
+        ALTER TABLE characters ADD COLUMN prestige_rank TEXT;
+        SQL,
+
+        // 20: "Other": rich text under Personality for anything else about the horse.
+        'ALTER TABLE characters ADD COLUMN other_info TEXT;',
     ];
 
     $version = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
