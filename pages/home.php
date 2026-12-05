@@ -1,149 +1,154 @@
-<div class="text-center">
-	<div class="container p-3">
-		<h1 class="text-light" style="font-family: 'Noto Sans';"><span style="font-family: 'Kings'; font-size: 120%;">Zooporo</span> Harpg</h1>
-		<p>A personal portfolio of HARPG breeds, achievements, worldbuilding, artwork, and stories.</p>
+<?php
+// The three newest gallery pieces for the Gallery section.
+$latestArt = db()->query('SELECT id, title, image, thumb, image_url, literature IS NOT NULL AS literature FROM artworks ORDER BY created_at DESC, id DESC LIMIT 3')->fetchAll();
+// The horse or gallery piece in the hero arch (chosen at /admin/featured).
+$hero = featured_hero();
+// Three horses picked at random on each visit for the Horse Profiles section.
+$featuredHorses = db()->query('SELECT id, horse_id, name, breed, sex, personality FROM characters ORDER BY RANDOM() LIMIT 3')->fetchAll();
+// The collage beside them: a random horse with a picture (one that appears in the gallery if any
+// does), its Horse ID on the stamp, and a random gallery piece it's linked to on the card.
+$collageHorse = db()->query("SELECT c.id, c.horse_id, c.name, c.image, c.thumb FROM characters c
+    WHERE c.image IS NOT NULL
+    ORDER BY EXISTS (SELECT 1 FROM artwork_subjects s WHERE s.subject_type = 'horses' AND s.subject_id = c.id) DESC, RANDOM()
+    LIMIT 1")->fetch();
+$collageWork = null;
+if ($collageHorse) {
+    $works = works_for('horses', $collageHorse['id']);
+    $withImage = array_values(array_filter($works, fn($w) => artwork_card_image($w)));
+    $pool = $withImage ?: $works; // prefer pieces with a picture
+    $collageWork = $pool ? $pool[array_rand($pool)] : null;
+}
+?>
+<section id="home" class="hero">
+	<div class="row align-items-center g-4">
+		<div class="col-auto d-none d-md-block align-self-start pt-5">
+			<div class="hero-year">20<br />26</div>
+		</div>
+		<div class="col-lg">
+			<h1 class="display hero-title mb-0">Zooporo</h1>
+			<div class="hero-sub">HARPG</div>
+			<p class="hero-tagline">
+				Hi! I'm Sayjay! I'm a 26 year old HARPG player. This site displays my breed collection, characters, and stables.
+			</p>
+			<a class="hero-cta link-arrow caps" href="/gallery">Artwork</a>
+		</div>
+		<div class="col-lg-5">
+			<div class="hero-figure">
+				<?php if ($hero): ?>
+					<a class="hero-link" href="<?= e($hero['url']) ?>">
+						<div class="arch-outline">
+							<div class="arch">
+								<?php if ($hero['image']): ?>
+									<img src="<?= e($hero['image']) ?>" alt="<?= e($hero['name'] ?? $hero['caption'] ?? '') ?>"<?= $hero['external'] ? ' referrerpolicy="no-referrer"' : '' ?> />
+								<?php else: ?>
+									<div class="arch-text"><span class="arch-mark" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></span><span><?= e($hero['caption'] ?? $hero['name']) ?></span></div>
+								<?php endif ?>
+							</div>
+						</div>
+					</a>
+					<a class="fig-label" href="<?= e($hero['url']) ?>">
+						<?php if ($hero['name']): ?><span class="fig-name"><?= e($hero['name']) ?></span><?php endif ?>
+						<?php if ($hero['caption']): ?><span class="caps"><?= e($hero['caption']) ?></span><?php endif ?>
+					</a>
+				<?php else: ?>
+					<div class="arch-outline">
+						<div class="arch"><div class="arch-text"><span class="arch-mark" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></span></div></div>
+					</div>
+				<?php endif ?>
+				<?php
+					// The round stamp: the featured horse's ID (or its site number) over the badge, its sex below.
+					// Without a horse (or a sex) it keeps the site's name.
+					$stampHorse = $hero['horse'] ?? null;
+					$stampTop = $stampHorse ? '#' . ($stampHorse['horse_id'] ?: str_pad((string) $stampHorse['id'], 2, '0', STR_PAD_LEFT)) : 'Zooporo';
+					$stampBottom = ($stampHorse['sex'] ?? null) ?: 'HARPG';
+				?>
+				<div class="stamp"><span><?= e(mb_strtoupper($stampTop)) ?><b><i class="icon-badge" aria-hidden="true"></i></b><?= e(mb_strtoupper($stampBottom)) ?></span></div>
+			</div>
+		</div>
 	</div>
-	<header id="home" class="hero">
-		<div class="container">
-			<div class="row align-items-center h-100">
-				<div class="col-lg-7 py-4">
-					<div class="eyebrow mb-3">DIGITAL ART • CHARACTER WORLDS • HORSES</div>
-					<h1 class="mb-4">Digital Horse Art <span class="gold">&amp;</span><br />Character Profiles</h1>
-					<p class="mb-4">Custom digital artwork and detailed character profiles for your horses, stories, and worlds.</p>
-					<a class="btn btn-forest" href="#gallery">VIEW GALLERY →</a>
-				</div>
-			</div>
-		</div>
-	</header>
-	<section id="about" class="features">
-		<div class="container-fluid px-4 px-lg-4">
-			<div class="row py-4">
-				<div class="col-md-4 text-center p-3">
-					<div class="icon">✦</div>
-					<h3 class="h6 fw-bold mt-3">DIGITAL ART</h3>
-					<p class="small opacity-75 mb-0">Atmospheric equine artwork built for your world.</p>
-				</div>
-				<div class="col-md-4 text-center p-3">
-					<div class="icon">❧</div>
-					<h3 class="h6 fw-bold mt-3">CHARACTER PROFILES</h3>
-					<p class="small opacity-75 mb-0">Stories, personalities, relationships, and lore.</p>
-				</div>
-				<div class="col-md-4 text-center p-3">
-					<div class="icon">☆</div>
-					<h3 class="h6 fw-bold mt-3">STORY COLLABORATION</h3>
-					<p class="small opacity-75 mb-0">Bring original characters and settings to life.</p>
-				</div>
-			</div>
-		</div>
-	</section>
-	<section id="gallery" class="paper py-4">
-		<div class="container-fluid px-4 px-lg-4">
-			<div class="d-flex align-items-center gap-4 mb-4">
-				<div class="rule flex-grow-1"></div>
-				<h2 class="section-title h2 mb-0">Featured Artwork</h2>
-				<div class="rule flex-grow-1"></div>
-			</div>
-			<div class="row g-3 compact-grid">
-				<div class="col-md-6 col-xl-4">
-					<article class="card art-card h-100">
-						<img class="art card-img-top" src="https://placehold.co/900x950/424F34/E7E6E2?text=WILD+SPIRIT" alt="Wild Spirit placeholder" />
-						<div class="card-body text-center p-2">
-							<h3 class="h5 fw-bold">WILD SPIRIT</h3>
-							<p class="fst-italic mb-0">Personal Piece</p>
-						</div>
-					</article>
-				</div>
-				<div class="col-md-6 col-xl-4">
-					<article class="card art-card h-100">
-						<img class="art card-img-top" src="https://placehold.co/900x950/6A0C04/E7E6E2?text=EVENING+GLORY" alt="Evening Glory placeholder" />
-						<div class="card-body text-center p-2">
-							<h3 class="h5 fw-bold">EVENING GLORY</h3>
-							<p class="fst-italic mb-0">Commission</p>
-						</div>
-					</article>
-				</div>
-				<div class="col-md-6 col-xl-4">
-					<article class="card art-card h-100">
-						<img class="art card-img-top" src="https://placehold.co/900x950/3A3F5F/E7E6E2?text=MOUNTAIN+BREEZE" alt="Mountain Breeze placeholder" />
-						<div class="card-body text-center p-2">
-							<h3 class="h5 fw-bold">MOUNTAIN BREEZE</h3>
-							<p class="fst-italic mb-0">Personal Piece</p>
-						</div>
-					</article>
-				</div>
-			</div>
-			<div class="text-center mt-4">
-				<a class="btn btn-forest" href="#gallery">VIEW FULL GALLERY</a>
-			</div>
-		</div>
-	</section>
-	<section id="characters" class="profiles py-4">
-		<div class="container-fluid px-4 px-lg-4">
-			<div class="row align-items-center g-4">
-				<div class="col-lg-4">
-					<h2 class="display-6 fw-bold">Character Profiles</h2>
-					<p class="lh-lg">In-depth profiles to bring your horse characters to life.</p>
-					<ul class="lh-lg">
-						<li>Personality &amp; Background</li>
-						<li>Appearance Details</li>
-						<li>Story &amp; Relationships</li>
-						<li>Custom Design</li>
-					</ul><a class="btn btn-forest" href="#characters">EXPLORE PROFILES</a>
-				</div>
-				<div class="col-lg-8">
-					<div class="row g-3 compact-grid">
-						<div class="col-md-6">
-							<article class="card profile h-100">
-								<div class="row g-0 h-100">
-									<div class="col-5">
-										<img src="https://placehold.co/500x650/6A0C04/E7E6E2?text=THUNDER" alt="Thunder placeholder" />
-									</div>
-									<div class="col-7">
-										<div class="p-2 p-lg-3">
-											<h3 class="profile-name">THUNDER</h3>
-											<div class="meta">
-												<b>Breed:</b> Mustang<br /><b>Age:</b> 7 years<br /><b>Gender:</b> Stallion
-											</div>
-											<p>
-												<b>Personality:</b> Bold, independent, and fiercely loyal.
-											</p>
-											<p class="fst-italic mb-0">Loves wide open spaces and the rush of the wind.</p>
-										</div>
-									</div>
-								</div>
-							</article>
-						</div>
-						<div class="col-md-6">
-							<article class="card profile h-100">
-								<div class="row g-0 h-100">
-									<div class="col-5">
-										<img src="https://placehold.co/500x650/3A3F5F/E7E6E2?text=LUNA" alt="Luna placeholder" />
-									</div>
-									<div class="col-7">
-										<div class="p-2 p-lg-3">
-											<h3 class="profile-name">LUNA</h3>
-											<div class="meta">
-												<b>Breed:</b> Andalusian<br /><b>Age:</b> 5 years<br /><b>Gender:</b> Mare
-											</div>
-											<p>
-												<b>Personality:</b> Gentle, intelligent, and deeply intuitive.
-											</p>
-											<p class="fst-italic mb-0">Finds peace in quiet places and starlit nights.</p>
-										</div>
-									</div>
-								</div>
-							</article>
+</section>
+
+<section id="gallery" class="olive showcase">
+	<h2 class="display showcase-title text-center mb-4">Gallery</h2>
+	<div class="row g-4 justify-content-center">
+				<?php foreach ($latestArt as $a) artwork_card($a, 'col-6 col-md-3', true); ?>
+				<?php if (!$latestArt): ?>
+					<div class="col-6 col-md-3">
+						<div class="showcase-card showcase-empty">
+							<div class="arch"><div class="arch-text"><span class="arch-mark" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></span><span>Coming soon</span></div></div>
+							<h3>Nothing yet</h3>
+							<?php if (can_add_horses()): ?><a class="link-arrow caps" href="/gallery/new">Add the first piece</a><?php endif ?>
 						</div>
 					</div>
+				<?php endif ?>
+				<div class="col-6 col-md-3">
+					<a class="showcase-card artwork-card" href="/gallery">
+						<div class="arch"><div class="arch-text"><span class="arch-mark" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></span><span class="arch-btn caps">Full Gallery <span aria-hidden="true">&rarr;</span></span></div></div>
+					</a>
 				</div>
+	</div>
+</section>
+
+<section id="horses" class="journal">
+	<div class="row g-5 align-items-center">
+		<div class="col-lg-4">
+			<div class="collage">
+				<?php if ($collageHorse): ?>
+					<a class="photo-link" href="/horses/<?= $collageHorse['id'] ?>" title="<?= e($collageHorse['name']) ?>">
+						<img class="photo" src="<?= e(character_thumb_url($collageHorse)) ?>" alt="<?= e($collageHorse['name']) ?>" />
+					</a>
+					<a class="postage" href="/horses/<?= $collageHorse['id'] ?>" aria-label="Horse ID of <?= e($collageHorse['name']) ?>">
+						<?php // A tag with a ringed handle (the hole shows what's behind it), edged with a dotted line like the old stamp. ?>
+						<svg class="ticket-shape" viewBox="0 0 100 65" aria-hidden="true" focusable="false"><defs><path id="ticket-outline" fill-rule="evenodd" d="M6.5 0H58C66 0 70 4 72.5 10C75 17 80 23 91.3 23A9.7 9.7 0 0 1 91.3 42.4C80 42.4 75 48 72.5 55C70 61 66 65 58 65H6.5A6.5 6.5 0 0 1 0 58.5V6.5A6.5 6.5 0 0 1 6.5 0ZM91.3 24.7A8 8 0 1 0 91.3 40.7A8 8 0 1 0 91.3 24.7Z"/><clipPath id="ticket-clip"><use href="#ticket-outline"/></clipPath></defs><use href="#ticket-outline" class="ticket-fill"/><use href="#ticket-outline" class="ticket-edge"/><path class="ticket-stitch" clip-path="url(#ticket-clip)" d="M6.5 0H58C66 0 70 4 72.5 10C75 17 80 23 91.3 23A9.7 9.7 0 0 1 91.3 42.4C80 42.4 75 48 72.5 55C70 61 66 65 58 65H6.5A6.5 6.5 0 0 1 0 58.5V6.5A6.5 6.5 0 0 1 6.5 0Z"/></svg>
+						<span>#<?= e($collageHorse['horse_id'] ?: str_pad((string) $collageHorse['id'], 2, '0', STR_PAD_LEFT)) ?></span>
+					</a>
+					<?php if ($collageWork): ?>
+						<?php $workImage = artwork_card_image($collageWork); ?>
+						<a class="tape-card" href="/gallery/<?= $collageWork['id'] ?>" title="<?= e($collageWork['title']) ?>">
+							<?php if ($workImage): ?>
+								<img src="<?= e($workImage) ?>" alt="<?= e($collageWork['title']) ?>" <?= $collageWork['image'] ? '' : 'referrerpolicy="no-referrer"' ?> />
+							<?php else: ?>
+								<span><?= e($collageWork['title']) ?></span>
+							<?php endif ?>
+						</a>
+					<?php endif ?>
+				<?php else: ?>
+					<div class="photo photo-empty"><span>No horses yet</span></div>
+				<?php endif ?>
 			</div>
 		</div>
-	</section>
-	<section id="commissions" class="cta text-center py-4">
-		<div class="container py-4">
-			<h2 class="mb-3">Let's Create Something Beautiful Together</h2>
-			<p class="lead mx-auto mb-4" style="max-width:720px">Have a vision in mind? Let's bring your horse to life through custom digital artwork and character design.</p><a class="btn btn-forest" href="mailto:hello@zooporoharpg.com">INQUIRE ABOUT COMMISSIONS</a>
+		<div class="col-lg-8">
+			<h2 class="visually-hidden">Horse profiles</h2>
+			<div class="row g-0">
+				<?php if (!$featuredHorses): ?>
+					<div class="col-12">
+						<article class="entry">
+							<h3>No horses yet</h3>
+							<?php if (can_add_horses()): ?><a class="link-arrow caps" href="/horses/new">Add the first one</a><?php endif ?>
+						</article>
+					</div>
+				<?php endif ?>
+				<?php foreach ($featuredHorses as $h): ?>
+					<div class="col-4">
+						<article class="entry">
+							<?php // The owner's Horse ID if set, otherwise the site's own number for the horse. ?>
+							<div class="entry-num"><?= e($h['horse_id'] ?? sprintf('%02d', $h['id'])) ?></div>
+							<h3><?= e($h['name']) ?></h3>
+							<?php $facts = array_filter([breed_name($h['breed']), $h['sex']]); ?>
+							<div class="caps entry-facts">
+								<?php foreach (array_values($facts) as $i => $fact): ?>
+									<span><?php if ($i): ?><i class="icon-badge entry-sep" aria-hidden="true"></i><?php endif ?><?= e($fact) ?></span>
+								<?php endforeach ?>
+							</div>
+							<?php if ($h['personality']): ?>
+								<div class="caps entry-personality"><?= e(mb_strimwidth(preg_replace('/\s+/', ' ', $h['personality']), 0, 70, '…')) ?></div>
+							<?php endif ?>
+							<hr class="entry-divider" />
+							<a class="link-arrow caps" href="/horses/<?= (int) $h['id'] ?>">Read more</a>
+						</article>
+					</div>
+				<?php endforeach ?>
+			</div>
 		</div>
-	</section>
-</div>
-<!-- <img src="/static/images/horses/sample.jpg" alt="Sample Horse" /> -->
+	</div>
+</section>

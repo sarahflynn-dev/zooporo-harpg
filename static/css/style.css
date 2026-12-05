@@ -1,387 +1,937 @@
-/* Basic site stylesheet: layout, typography, and responsive helpers */
-.kings-regular {
-    font-family: "Kings", cursive;
-    font-weight: 400;
-    font-style: normal;
-}
+/* Zooporo HARPG — "forest journal" theme: cream paper frame, olive sections, serif display type */
 
-.noto-sans {
-    font-family: "Noto Sans", sans-serif;
-    font-optical-sizing: auto;
-    font-style: normal;
-    font-variation-settings: "wdth" 100;
-}
-
-/* Colors:*/
-/* Override Bootstrap 5.3.8 theme colors via CSS variables */
 :root {
-    /* Core theme colors */
-    --bs-primary: #032c4d;
-    --bs-secondary: #596286;
-    --bs-success: #004540;
-    --bs-info: #076FC5;
-    --bs-warning: #7E3110;
-    --bs-danger: #570211;
-    --bs-light: #7885BA;
-    --bs-dark: #07080D;
-    --red: #6A0C04;
-    --gold: #AA7B4F;
-    --indigo: #3A3F5F;
-    --onyx: #151513;
-    --jade: #424F34;
-    --white: #E7E6E2;
-    --forest: #151513;
-    --forest2: #424F34;
-    --cream: #E7E6E2;
-    --paper: #E7E6E2;
-    --ink: #151513
+    --paper: #E8E3D6;
+    --paper-2: #DDD6C5;
+    --ink: #23261B;
+    --ink-soft: #4A4D3E;
+    --olive: #2B2F1E;
+    --olive-2: #363B27;
+    --moss: #424F34;
+    --gold: #A08660;
+    --line-dark: rgba(35, 38, 27, .25);
+    --line-light: rgba(232, 227, 214, .25);
+    --serif: "Cormorant Garamond", Georgia, "Times New Roman", serif;
+    --sans: "Jost", "Helvetica Neue", Arial, sans-serif;
 
-    /* BACKGROUNDS */
-    .bg-primary {
-        --bs-bg-opacity: 1;
-        background-color: var(--bs-primary) !important;
-    }
-
-    .bg-secondary {
-        background-color: var(--bs-secondary) !important;
-    }
-
-    .bg-danger {
-        background-color: var(--bs-danger) !important;
-    }
-
-    .bg-success {
-        background-color: var(--bs-success) !important;
-    }
-
-    .bg-info {
-        background-color: var(--bs-info) !important;
-    }
-
-    .bg-warning {
-        background-color: var(--bs-warning) !important;
-    }
-
-    .bg-dark {
-        background-color: var(--bs-dark) !important;
-    }
-
-    .bg-light {
-        background-color: var(--bs-light) !important;
-    }
-
-    /* TEXT COLORS */
-    .text-primary {
-        color: var(--bs-primary) !important;
-    }
-
-    .text-secondary {
-        color: var(--bs-secondary) !important;
-    }
-
-    .text-danger {
-        color: var(--bs-danger) !important;
-    }
-
-    .text-success {
-        color: var(--bs-success) !important;
-    }
-
-    .text-info {
-        color: var(--bs-info) !important;
-    }
-
-    .text-warning {
-        color: var(--bs-warning) !important;
-    }
-
-    .text-dark {
-        color: var(--bs-dark) !important;
-    }
+    --bs-body-font-family: var(--serif);
+    --bs-body-color: var(--ink);
+    --bs-dropdown-link-active-bg: var(--moss);
 }
 
-.text-medium {
-    color: #151828 !important
-}
-
-.bg-medium {
-    background-color: #151828 !important
-}
-
-html {
-    scroll-behavior: smooth
-}
+html { scroll-behavior: smooth }
 
 body {
     margin: 0;
-    background: var(--onyx);
-    color: var(--white);
-    font-family: Georgia, "Times New Roman", serif
-}
-
-.brand {
-    font-size: clamp(1.5rem, 3vw, 2.7rem);
-    font-weight: 700;
-    letter-spacing: .04em;
-    color: var(--white);
-    text-decoration: none
-}
-
-.gold {
-    color: var(--gold)
-}
-
-.text-indigo {
-    color: var(--indigo) !important
-}
-
-.bg-indigo {
-    background: var(--indigo) !important
-}
-
-.border-indigo {
-    border-color: var(--indigo) !important
-}
-
-.navbar {
-    position: sticky !important;
-    top: 5px !important;
-    z-index: 1030;
-    width: calc(100% - 10px);
-    margin: 5px auto 0;
-    border: 1px solid #AA7B4F !important;
-    border-radius: 8px;
-    background: rgba(21, 21, 19, .96) !important;
-    box-shadow: 0 8px 22px rgba(21, 21, 19, .45);
-}
-
-.top-nav,
-.navbar {
-    top: 12.5px !important;
-    width: calc(100% - 25px) !important;
-    margin: 12.5px auto 0 !important;
-    border-radius: 20px !important;
-}
-
-.top-nav .container-fluid,
-.navbar .container-fluid {
-    justify-content: center !important;
-}
-
-.top-nav .navbar-collapse,
-.navbar .navbar-collapse {
-    flex-grow: 0 !important;
-}
-
-.top-nav .navbar-nav,
-.navbar .navbar-nav {
-    justify-content: center !important;
-    align-items: center;
-    margin-left: auto !important;
-    margin-right: auto !important;
-}
-
-.nav-link {
-    color: var(--white) !important;
-    font-weight: 700;
-    font-size: .82rem;
-    letter-spacing: .06em
-}
-
-.nav-link:hover {
-    color: var(--gold) !important
-}
-
-.navbar-toggler {
-    border: 1px solid var(--gold) !important
-}
-
-.navbar-toggler-icon {
-    filter: invert(1) sepia(1) saturate(0) brightness(1.7)
-}
-
-.hero {
-    min-height: 610px;
-    background: #151513, url("https://placehold.co/1800x900/424F34/E7E6E2?text=FOREST+HORSES") center/cover
-}
-
-.hero .container {
-    min-height: 610px
-}
-
-.eyebrow {
-    color: var(--gold);
-    font-size: .78rem;
-    font-weight: 700;
-    letter-spacing: .18em
-}
-
-.hero h1 {
-    font-size: clamp(3rem, 6vw, 6rem);
-    line-height: .96;
-    font-weight: 700;
-    text-transform: uppercase;
-    text-shadow: 0 3px 18px #000
-}
-
-.hero p {
-    max-width: 570px;
+    color: var(--ink);
+    font-family: var(--serif);
     font-size: 1.1rem;
-    line-height: 1.8
+    /* dark forest backdrop around the paper frame */
+    background:
+        radial-gradient(ellipse at 10% 20%, rgba(66, 79, 52, .55), transparent 55%),
+        radial-gradient(ellipse at 90% 70%, rgba(66, 79, 52, .45), transparent 55%),
+        linear-gradient(180deg, #1B1D14, #12140D);
+    background-attachment: fixed;
 }
 
-.btn-forest {
-    border: 1px solid var(--gold);
+a { color: inherit }
+
+/* ---------- Shared type helpers ---------- */
+.caps {
+    font-family: var(--sans);
+    font-size: .72rem;
+    font-weight: 500;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+}
+
+.display {
+    font-family: var(--serif);
+    font-weight: 400;
+    line-height: .95;
+    letter-spacing: -.01em;
+}
+
+.link-arrow {
+    display: inline-flex;
+    align-items: center;
+    gap: .6rem;
+    text-decoration: none;
+    padding-bottom: .2rem;
+    border-bottom: 1px solid currentColor;
+}
+
+.link-arrow::after { content: "→"; font-size: 1rem; line-height: 1 }
+.link-arrow:hover { color: var(--gold) }
+
+.link-arrow.plain { border-bottom: 0 }
+
+/* ---------- Frame ---------- */
+.site-frame {
+    max-width: 1180px;
+    margin: 0 auto;
+    box-shadow: 0 0 60px rgba(0, 0, 0, .5);
+}
+
+.paper { background: var(--paper); color: var(--ink) }
+.olive { background: var(--olive); color: var(--paper) }
+
+/* ---------- Top bar + navbar ---------- */
+.topbar {
+    background: var(--olive);
+    color: var(--paper);
+    padding: .6rem 2.5rem;
+}
+
+.topbar a { text-decoration: none; margin-left: 2rem }
+.topbar a:hover { color: var(--gold) }
+
+.navbar {
+    background: var(--paper);
+    padding: 1.4rem 2.5rem;
+    border-bottom: 1px solid var(--line-dark);
+}
+
+.navbar-brand {
+    font-family: var(--serif);
+    color: var(--ink) !important;
+    line-height: 1;
+    text-align: center;
+}
+
+.navbar-brand .logo { font-size: 2.1rem; display: block }
+.navbar-brand .logo-sub { font-family: var(--sans); font-size: .62rem; letter-spacing: .45em; display: block; margin-top: .15rem }
+
+.navbar .nav-link {
+    font-family: var(--sans);
+    font-size: .74rem;
+    font-weight: 500;
+    letter-spacing: .14em;
+    text-transform: uppercase;
+    color: var(--ink) !important;
+    padding: .5rem 1.1rem !important;
+}
+
+.navbar .nav-link:hover,
+.navbar .nav-link.active { color: var(--moss) !important }
+
+.navbar .nav-link.active { text-decoration: underline; text-underline-offset: .4rem }
+
+.navbar .dropdown-menu {
+    background: var(--paper);
+    border: 1px solid var(--line-dark);
     border-radius: 0;
-    background: #151513;
-    color: var(--white);
-    font-weight: 700;
-    letter-spacing: .07em;
-    padding: .85rem 1.5rem
+    padding: .5rem 0;
+    box-shadow: 0 14px 30px rgba(0, 0, 0, .15);
 }
 
-.btn-forest:hover {
-    background: var(--gold);
-    color: var(--onyx);
-    border-color: var(--gold)
+.navbar .dropdown-item {
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    color: var(--ink);
+    padding: .35rem 1.4rem;
 }
 
-.features {
-    background: var(--jade);
-    border-block: 1px solid #AA7B4F
+.navbar .dropdown-item:hover { background: var(--paper-2); color: var(--moss) }
+.navbar .dropdown-divider { border-color: var(--line-dark) }
+
+/* The logo mark (site_logo_svg()) in the navbar and footer; both link home */
+.site-logo { display: block; height: 1em; width: auto }
+.nav-star { font-size: 1.6rem; color: var(--ink); line-height: 1; transition: color .2s ease, transform .2s ease }
+.nav-star:hover { color: var(--moss); transform: translateY(-1px) }
+
+.navbar-toggler { border: 1px solid var(--line-dark) !important; border-radius: 0 }
+.navbar-toggler:focus { box-shadow: none }
+
+main { min-height: 50vh }
+
+/* ---------- Hero ---------- */
+.hero { padding: 4.5rem 2.5rem 4rem; position: relative; overflow: hidden }
+
+.hero-year {
+    font-family: var(--sans);
+    font-size: .8rem;
+    letter-spacing: .1em;
+    line-height: 1.6;
+    color: var(--ink-soft);
 }
 
-.icon {
-    font-size: 2.3rem;
-    color: var(--gold)
+.hero-year::after {
+    content: "";
+    display: block;
+    width: 1px;
+    height: 140px;
+    margin: 1rem 0 0 .6rem;
+    background: var(--line-dark);
 }
 
-.paper {
-    color: var(--onyx);
-    background: radial-gradient(circle at 15% 20%, transparent, transparent 25%), var(--white)
+.hero-title { font-size: clamp(4rem, 10vw, 8.5rem) }
+
+.hero-sub {
+    font-family: var(--sans);
+    font-size: clamp(1.4rem, 3vw, 2.6rem);
+    font-weight: 300;
+    letter-spacing: .55em;
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    margin: .8rem 0 2.5rem 2.5rem;
 }
 
-.rule {
-    height: 1px;
-    background: #AA7B4F
+.hero-sub::after { content: ""; width: 60px; height: 1px; background: var(--ink-soft) }
+
+.hero-tagline {
+    font-size: 1.35rem;
+    line-height: 1.4;
+    max-width: 32rem;
+    margin-left: 2.5rem;
+    margin-bottom: 2.5rem;
 }
 
-.section-title {
-    font-weight: 700;
-    text-transform: uppercase
+.hero-cta { margin-left: 2.5rem }
+
+/* Arched image frames */
+.arch {
+    border-radius: 999px 999px 0 0;
+    overflow: hidden;
+    position: relative;
 }
 
-.art-card {
-    border: 1px solid #AA7B4F;
-    border-radius: 0;
-    background: #E7E6E2;
-    box-shadow: 0 12px 25px #1515132b;
-    transition: .25s
+.arch img { width: 100%; height: 100%; object-fit: cover; display: block }
+
+.arch-outline {
+    padding: 10px;
+    border: 1px solid var(--line-dark);
+    border-radius: 999px 999px 0 0;
 }
 
-.art-card:hover {
-    transform: translateY(-6px)
+.hero-figure { position: relative; max-width: 380px; margin-left: auto }
+.hero-figure .arch { aspect-ratio: 3 / 4.2 }
+
+.fig-label {
+    position: absolute;
+    right: -20px;
+    bottom: 30px;
+    background: var(--paper-2);
+    border: 1px solid var(--line-dark);
+    padding: .9rem 1.2rem;
+    font-size: .95rem;
+    line-height: 1.3;
+    box-shadow: 0 8px 20px rgba(0, 0, 0, .15);
+    transform: rotate(-2deg);
 }
 
-.art {
-    aspect-ratio: 1/.98;
-    object-fit: cover
+.fig-label .caps { font-size: .6rem; display: block; margin-top: .2rem }
+
+.stamp {
+    position: absolute;
+    top: -18px;
+    right: -18px;
+    width: 104px;
+    height: 104px;
+    border: 1px solid var(--ink-soft);
+    border-radius: 50%;
+    display: grid;
+    place-items: center;
+    text-align: center;
+    font-family: var(--sans);
+    font-size: .55rem;
+    letter-spacing: .2em;
+    color: var(--ink-soft);
+    background: var(--paper);
+    box-shadow: inset 0 0 0 5px var(--paper), inset 0 0 0 6px var(--ink-soft);
+    transform: rotate(12deg);
 }
 
-.profiles {
-    background: #424F34 url("https://placehold.co/1800x900/424F34/E7E6E2?text=WOODLAND") center/cover
+.stamp b { display: block; font-family: var(--serif); font-size: 1.6rem; font-weight: 400; letter-spacing: 0 }
+/* The horse ID and sex stay inside the inner ring, wrapping if an ID is long */
+.stamp span { max-width: 74px; overflow-wrap: anywhere; line-height: 1.5 }
+
+/* ---------- Dark showcase section ---------- */
+.showcase { padding: 3.5rem 2.5rem }
+
+.showcase-title { font-size: clamp(2.8rem, 5vw, 3.6rem) }
+
+.showcase-card { text-decoration: none; display: block }
+.showcase-card .arch { aspect-ratio: 3 / 4.2; border-radius: 120px 120px 0 0 }
+.showcase-card .arch img { transition: transform .5s ease }
+.showcase-card:hover .arch img { transform: scale(1.05) }
+
+.showcase-card h3 {
+    font-family: var(--sans);
+    font-size: 1rem;
+    font-weight: 500;
+    letter-spacing: .1em;
+    text-transform: uppercase;
+    margin: 1.1rem 0 .4rem;
 }
 
-.profile {
-    border: 1px solid #AA7B4F;
-    border-radius: 0;
-    background: var(--white);
-    color: var(--onyx);
-    overflow: hidden
+.showcase-card .link-arrow { border: 0; font-size: .66rem }
+.showcase-card:hover .link-arrow { color: var(--gold) }
+
+.dot-list span + span::before { content: "•"; margin: 0 .8rem }
+
+/* ---------- Profiles ("journal") section ---------- */
+.journal { padding: 4.5rem 2.5rem }
+
+.collage { position: relative; padding: 2rem 2rem 2rem 0 }
+.collage .photo { aspect-ratio: 4 / 3.4; object-fit: cover; width: 100%; border: 1.5px solid rgba(35, 38, 27, .4); border-radius: 18px;
+    box-shadow: 0 10px 24px rgba(0, 0, 0, .25) }
+
+.collage .photo-link { display: block }
+.collage .photo-link:hover .photo { filter: brightness(1.05) }
+.collage .photo-empty { display: flex; align-items: center; justify-content: center; background: var(--moss); color: var(--paper);
+    font-family: var(--sans); text-transform: uppercase; letter-spacing: .14em; font-size: .8rem }
+
+/* The gallery piece card, tilted over the photo's corner */
+.collage .tape-card {
+    position: absolute;
+    right: 0;
+    bottom: 0;
+    width: 32%;
+    aspect-ratio: 3 / 4;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    background: var(--paper-2);
+    border: 6px solid var(--paper-2);
+    box-shadow: 0 8px 18px rgba(0, 0, 0, .25);
+    transform: rotate(6deg);
+    color: var(--ink);
+    text-decoration: none;
+    transition: transform .25s ease, box-shadow .25s ease;
 }
+.collage .tape-card img { width: 100%; height: 100%; object-fit: cover }
+.collage .tape-card span { font-family: var(--serif); font-size: .95rem; line-height: 1.15; text-align: center; padding: .4rem }
+.collage .tape-card:hover { transform: rotate(3deg) translateY(-4px); box-shadow: 0 14px 26px rgba(0, 0, 0, .3) }
 
-.profile img {
-    height: 100%;
-    min-height: 240px;
-    object-fit: cover
+/* The stamp with the horse's ID */
+.collage .postage {
+    position: absolute;
+    left: -14px;
+    top: .4rem;
+    width: 36%;
+    aspect-ratio: 100 / 65;
+    display: flex;
+    align-items: center;
+    color: var(--ink);
+    text-decoration: none;
+    container-type: inline-size;
+    filter: drop-shadow(0 6px 8px rgba(0, 0, 0, .22));
+    transform: rotate(-6deg);
+    transition: transform .25s ease;
 }
+.collage .ticket-shape { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible }
+.collage .ticket-fill { fill: #A08660 }
+/* Like the old stamp: a thin dark outline, and cream dots on the inside of the edge (centered on it,
+   clipped to the inside half). Sizes are in screen pixels, so they match at any ticket size. */
+.collage .ticket-edge { fill: none; stroke: var(--line-dark); stroke-width: 1px; vector-effect: non-scaling-stroke }
+.collage .ticket-stitch { fill: none; stroke: var(--paper); stroke-width: 7px; stroke-linecap: round; stroke-dasharray: 0 8px;
+    vector-effect: non-scaling-stroke }
+/* The ID sits centered on the tag's body (the left 72%), not its handle */
+.collage .postage span { position: relative; width: 72%; font-family: var(--sans); font-weight: 500; font-size: clamp(.8rem, 15cqw, 2.4rem);
+    letter-spacing: .02em; padding: 0 .2rem; overflow-wrap: anywhere; text-align: center; line-height: 1.1 }
+/* Turns about its own center (no lift, which made it look hinged at the handle) */
+.collage .postage:hover { transform: rotate(-2deg) scale(1.04) }
 
-.profile-name {
-    font-size: 1.5rem;
-    font-weight: 700
-}
+.journal-title { font-size: clamp(2.8rem, 5vw, 3.6rem) }
+.journal-sub { font-size: 1.6rem; line-height: 1.2 }
 
-.profile p,
-.meta {
-    font-size: .78rem;
-    line-height: 1.6
-}
+.entry { border-left: 1px solid var(--line-dark); padding: .4rem 1.1rem 1rem; height: 100% }
+.entry-num { font-family: var(--sans); font-size: .85rem; color: var(--ink-soft) }
+.entry h3 { font-size: 1.3rem; font-weight: 500; line-height: 1.15; margin: .9rem 0 1.2rem }
+.entry .caps { font-size: .62rem; line-height: 1.7; color: var(--ink-soft) }
+.entry .link-arrow { font-size: .62rem; margin-top: 0; border: 0 }
+.entry-facts { display: flex; flex-wrap: wrap; align-items: center; column-gap: .55rem }
+.entry-facts span { white-space: nowrap }
+.entry-sep { font-size: .55rem; opacity: .55; margin-right: .55rem; vertical-align: -.05em }
+.entry-personality { margin-top: .35rem }
+.entry-divider { border: 0; border-top: 1px solid var(--line-dark); opacity: 1; margin: 1rem 0 1rem; width: 2.5rem }
 
-.cta {
-    color: var(--onyx);
-    background: linear-gradient(#E7E6E2e8, #E7E6E2e8), url("https://placehold.co/1800x600/AA7B4F/E7E6E2?text=HORSE+LANDSCAPE") center/cover
-}
+/* ---------- Footer ---------- */
+footer { padding: 4rem 2.5rem 1.5rem }
 
-.cta h2 {
-    font-size: clamp(2rem, 4vw, 3rem);
-    font-weight: 700
-}
+footer a { text-decoration: none }
+footer a:hover { color: var(--gold) }
 
-footer {
-    background: #151513;
-    border-top: 1px solid #AA7B4F
-}
+/* Under the archive line: the site links as a breadcrumb row, then the social icons */
+.footer-crumbs { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; margin-top: 1.4rem; font-size: .68rem; letter-spacing: .2em }
+.footer-crumbs a { color: var(--paper) }
+.footer-crumbs a + a::before { content: "/"; margin: 0 .9rem; color: rgba(232, 227, 214, .35); display: inline-block }
+.footer-crumbs a:hover { color: var(--gold) }
+.footer-socials { display: flex; justify-content: center; gap: 1.1rem; margin: 1.4rem 0 0; padding: 0 }
+.footer-socials a { display: block; color: var(--paper); opacity: .8; transition: color .2s ease, opacity .2s ease, transform .2s ease }
+.footer-socials a:hover { color: var(--gold); opacity: 1; transform: translateY(-2px) }
+.footer-socials svg { display: block; width: 1.3rem; height: 1.3rem }
+.footer-mark { text-align: center; font-size: .68rem; letter-spacing: .3em; color: rgba(232, 227, 214, .55) }
+.footer-mark .tree { font-size: 3.4rem; display: block; width: fit-content; margin-left: auto; margin-right: auto; color: var(--gold); line-height: 1; margin-bottom: 1.1rem; transition: opacity .2s ease }
+.footer-mark .tree:hover { opacity: .8 }
 
-footer a {
-    color: var(--white);
-    text-decoration: none
-}
+.footer-bottom { border-top: 1px solid var(--line-light); padding-top: 1.2rem; margin-top: 2.5rem }
+.footer-bottom a { margin-left: 2rem }
 
-footer a:hover {
-    color: var(--gold)
-}
-
-@media(max-width:767px) {
-
-    .hero,
-    .hero .container {
-        min-height: 680px
-    }
-
-    .hero h1 {
-        font-size: 3.2rem
-    }
-}
-
+/* ---------- Responsive ---------- */
 @media (max-width: 991.98px) {
-    .navbar .container-fluid {
-        justify-content: flex-start !important;
-    }
-
-    .navbar .navbar-toggler {
-        margin-right: auto;
-        order: -1;
-    }
-
-    .navbar .navbar-collapse {
-        width: 100%;
-    }
+    .hero-figure { margin: 3rem auto 0 }
+    .fig-label { right: 0 }
+    .stamp { right: 0 }
+    .navbar .dropdown-menu { box-shadow: none }
 }
-/* Compact layout */
-.hero, .hero .container { min-height: 380px }
-.hero h1 { font-size: clamp(2rem, 4vw, 3.5rem) }
-.hero p { font-size: 1rem; line-height: 1.6 }
-.btn-forest { padding: .55rem 1.1rem; font-size: .85rem }
-.icon { font-size: 1.6rem }
-.compact-grid { max-width: 820px; margin-inline: auto }
-.art { aspect-ratio: 4/3 }
-.art-card h3 { font-size: 1rem; margin-bottom: .2rem }
-.art-card p { font-size: .85rem }
-.profile img { min-height: 160px; max-height: 200px; width: 100% }
-.profile-name { font-size: 1.15rem }
-.cta h2 { font-size: clamp(1.5rem, 3vw, 2.2rem) }
 
-@media(max-width:767px) {
-    .hero, .hero .container { min-height: 420px }
-    .hero h1 { font-size: 2.2rem }
+@media (max-width: 767.98px) {
+    .topbar, .navbar, .hero, .showcase, .journal, footer { padding-left: 1.25rem; padding-right: 1.25rem }
+    .hero-sub, .hero-tagline, .hero-cta { margin-left: 0 }
+    .hero-sub { letter-spacing: .35em }
+    .footer-bottom a { margin-left: 1rem }
+}
+
+/* ---------- Top bar account controls ---------- */
+.topbar-user { margin-left: 2rem; opacity: .7 }
+.topbar-btn {
+    background: none;
+    border: 0;
+    padding: 0;
+    margin-left: 1.2rem;
+    color: inherit;
+    font: inherit;
+    letter-spacing: inherit;
+    text-transform: inherit;
+}
+.topbar-btn:hover { color: var(--gold) }
+
+/* ---------- Inner pages, forms, characters ---------- */
+.page-section { padding: 3.5rem 2.5rem 4.5rem }
+.page-title { font-size: clamp(2.6rem, 5vw, 3.8rem) }
+
+.flash {
+    background: var(--moss);
+    color: var(--paper);
+    padding: .8rem 2.5rem;
+}
+
+.form-card .form-label { font-size: .66rem; margin-bottom: .35rem }
+
+.form-card .form-control,
+.form-card .form-select,
+.page-section .form-select {
+    background-color: #F2EEE4;
+    border: 1px solid var(--line-dark);
+    border-radius: 0;
+    font-family: var(--serif);
+    font-size: 1.05rem;
+    color: var(--ink);
+}
+
+.form-card .form-control:focus,
+.form-card .form-select:focus,
+.page-section .form-select:focus {
+    border-color: var(--moss);
+    box-shadow: 0 0 0 .15rem rgba(66, 79, 52, .2);
+}
+
+.form-text { color: var(--ink-soft); font-size: .9rem }
+.form-preview { max-height: 220px; border: 1px solid var(--line-dark) }
+
+.form-error {
+    border-left: 3px solid #7A2E1E;
+    background: rgba(122, 46, 30, .08);
+    padding: .8rem 1rem;
+    color: #5C2216;
+}
+
+.btn-site {
+    display: inline-block;
+    font-family: var(--sans);
+    font-size: .72rem;
+    font-weight: 500;
+    letter-spacing: .16em;
+    text-transform: uppercase;
+    text-decoration: none;
+    padding: .8rem 1.5rem;
+    background: var(--olive);
+    color: var(--paper);
+    border: 1px solid var(--olive);
+    border-radius: 0;
+}
+
+.btn-site:hover { background: var(--moss); border-color: var(--moss); color: var(--paper) }
+.btn-ghost { background: transparent; color: var(--ink) }
+.btn-ghost:hover { background: var(--paper-2); color: var(--ink); border-color: var(--olive) }
+.btn-danger-site { background: transparent; color: #7A2E1E; border-color: #7A2E1E }
+.btn-danger-site:hover { background: #7A2E1E; border-color: #7A2E1E }
+
+.character-card { display: block; text-decoration: none; color: var(--ink) }
+.character-card .arch { aspect-ratio: 5 / 7; border-radius: 120px 120px 0 0; background: var(--paper-2) }
+.character-card .arch img { transition: transform .5s ease }
+.character-card:hover .arch img { transform: scale(1.05) }
+.character-card h2 { font-size: 1.5rem; font-weight: 500; margin: .9rem 0 .2rem }
+.character-card .caps { font-size: .62rem; color: var(--ink-soft) }
+
+.character-portrait { aspect-ratio: 5 / 7; background: var(--paper-2) }
+
+.no-image {
+    width: 100%;
+    height: 100%;
+    display: grid;
+    place-items: center;
+    font-size: 3rem;
+    color: var(--gold);
+}
+
+.facts { display: grid; grid-template-columns: max-content 1fr; gap: .5rem 2rem; margin: 0 }
+.facts dt { font-size: .66rem; padding-top: .35rem; color: var(--ink-soft) }
+.facts dd { margin: 0; font-size: 1.2rem }
+.story { line-height: 1.7 }
+.back-link::after { display: none }
+.back-link::before { content: "←"; font-size: 1rem }
+
+@media (max-width: 767.98px) {
+    .page-section { padding-left: 1.25rem; padding-right: 1.25rem }
+    .flash { padding-left: 1.25rem; padding-right: 1.25rem }
+}
+
+/* ---------- Registration & account ---------- */
+.hp { position: absolute; left: -9999px; width: 1px; height: 1px; overflow: hidden }
+
+.form-card .is-invalid { border-color: #7A2E1E }
+.invalid-feedback { color: #7A2E1E; font-size: .95rem; margin: -.6rem 0 .8rem }
+.form-card .row .invalid-feedback { margin: .3rem 0 0 }
+
+.connection {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 1.5rem;
+    border-top: 1px solid var(--line-dark);
+    padding: 1.2rem 0;
+}
+.connection:last-child { border-bottom: 1px solid var(--line-dark) }
+.connection-name { font-size: 1.35rem; font-weight: 500 }
+.connection-detail { color: var(--ink-soft) }
+.connection-detail a, .owner a { color: var(--moss) }
+
+.owner { color: var(--ink-soft) }
+.topbar a.topbar-user { opacity: .75 }
+
+/* ---------- Approvals ---------- */
+.notice {
+    border-left: 3px solid var(--gold);
+    background: rgba(160, 134, 96, .12);
+    padding: .9rem 1.1rem;
+}
+
+.admin-table { --bs-table-bg: transparent; --bs-table-color: var(--ink); border-color: var(--line-dark) }
+.admin-table th { font-family: var(--sans); font-size: .62rem; font-weight: 500; letter-spacing: .14em; text-transform: uppercase; color: var(--ink-soft) }
+.admin-table a { color: var(--moss) }
+.btn-site.btn-sm { padding: .45rem .9rem; font-size: .62rem }
+.badge-admin { font-size: .55rem; background: var(--olive); color: var(--paper); padding: .15rem .45rem; margin-left: .4rem; vertical-align: middle }
+
+/* ---------- Admin: nav + invites ---------- */
+/* Admin tabs as a breadcrumb trail: Invites / Accounts / … with the current page in ink. */
+.admin-nav { display: flex; flex-wrap: wrap; align-items: center; row-gap: .4rem }
+.admin-nav a { text-decoration: none; color: var(--ink-soft); opacity: .75 }
+.admin-nav a + a::before { content: "/"; display: inline-block; margin: 0 .8rem; color: var(--ink-soft); opacity: .45 }
+.admin-nav a:hover { color: var(--ink); opacity: 1 }
+.admin-nav a.active { color: var(--ink); opacity: 1; text-decoration: underline; text-underline-offset: .35rem }
+.admin-nav a.active::before { text-decoration: none }
+.invite-new { display: flex; align-items: center; gap: 1rem; margin-top: .5rem }
+.invite-new code, .admin-table code { white-space: nowrap; font-size: 1rem; color: var(--ink); letter-spacing: .05em }
+.invite-new .form-control { max-width: 420px; border-radius: 0; background: #F2EEE4; font-family: var(--sans); font-size: .8rem }
+.text-muted-row td { color: var(--ink-soft); opacity: .7 }
+
+/* ---------- Thumbnail cropper ---------- */
+.cropper { max-width: 300px }
+.crop-size { color: var(--ink-soft); letter-spacing: .05em; margin-left: .4rem }
+.crop-frame {
+    position: relative;
+    width: 100%;
+    aspect-ratio: 5 / 7;
+    overflow: hidden;
+    background: var(--paper-2);
+    border: 1px solid var(--line-dark);
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+.crop-frame.is-dragging { cursor: grabbing }
+.crop-frame:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px }
+.crop-frame img {
+    position: absolute;
+    top: 0;
+    left: 0;
+    max-width: none;
+    transform-origin: 0 0;
+    pointer-events: none;
+}
+/* Dims what falls outside the arch that cards use, so it's clear what will show. */
+.crop-arch {
+    position: absolute;
+    inset: 0;
+    border-radius: 50% 50% 0 0 / 35.7% 35.7% 0 0;
+    box-shadow: 0 0 0 999px rgba(232, 227, 214, .55);
+    outline: 1px dashed rgba(35, 38, 27, .45);
+    pointer-events: none;
+}
+.crop-empty { display: none; margin-top: .5rem }
+.crop-controls { display: flex; align-items: center; gap: .8rem; margin-top: .8rem }
+.crop-controls label { font-size: .62rem }
+.crop-controls .form-range { flex: 1 }
+.cropper.is-empty .crop-frame,
+.cropper.is-empty .crop-controls,
+.cropper.is-empty .crop-help { display: none }
+.cropper.is-empty .crop-empty { display: block }
+.custom-thumb summary { font-size: .66rem; cursor: pointer; color: var(--ink-soft) }
+.form-range::-webkit-slider-thumb { background: var(--moss) }
+.form-range::-moz-range-thumb { background: var(--moss) }
+
+/* ---------- Horse links + genotype ---------- */
+.image-links { list-style: none; padding: 0; margin: 1rem 0 0; font-size: .95rem; line-height: 1.5; display: flex; flex-wrap: wrap; align-items: center }
+.image-links li + li::before { content: "/"; margin: 0 .7rem; color: var(--ink-soft, rgba(74, 77, 62, .45)); opacity: .5 }
+.image-links a { color: var(--moss); text-underline-offset: .2rem }
+.image-links a:hover { color: var(--gold) }
+
+.genotype-box { display: flex; align-items: center; gap: 1rem; flex-wrap: wrap }
+.genotype-box code { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .95rem; color: var(--ink) }
+.genotype-box code { background: var(--paper-2); padding: .4rem .7rem; word-break: break-word }
+.btn-copy { padding-top: 0; padding-bottom: 0 }
+
+.link-row { display: grid; grid-template-columns: 1fr 1.6fr auto; gap: .5rem; margin-bottom: .5rem }
+.link-row .link-remove { padding: 0 .9rem; font-size: 1.1rem; line-height: 1 }
+@media (max-width: 575.98px) { .link-row { grid-template-columns: 1fr auto } .link-row input:nth-child(2) { grid-column: 1 } }
+
+/* ---------- Show name (under a horse's name) ---------- */
+.show-name {
+    font-family: var(--serif);
+    font-style: italic;
+    font-size: 1.05rem;
+    line-height: 1.25;
+    color: var(--gold);
+    margin: -.1rem 0 .3rem;
+}
+.show-name::before { content: "“" }
+.show-name::after { content: "”" }
+.show-name-lg { font-size: 1.6rem; margin: 0 0 .2rem }
+.member-heading { border-top: 1px solid var(--line-dark); padding-top: 1.5rem }
+
+/* Full main artwork on a horse page: no frame or crop, as wide as its column. */
+.profile-artwork { display: block; max-width: 100%; height: auto }
+
+/* Profile pages: the details under the name sit in a bordered card */
+.profile-card { border: 1px solid var(--line-dark); border-radius: 14px; background: transparent; box-shadow: 0 10px 28px -12px rgba(35, 38, 27, .35); padding: 1.6rem 1.8rem }
+.profile-card > :first-child { margin-top: 0 !important }
+.profile-card > :last-child { margin-bottom: 0 }
+.profile-card .facts { margin-bottom: 0 }
+.profile-card h2:first-child { margin-top: 0 }
+
+/* Admin audit log */
+.audit-filter .form-control, .audit-filter .form-select { min-width: 10rem }
+.audit-action { font-size: .62rem; letter-spacing: .14em; padding: .15rem .5rem; border: 1px solid currentColor }
+.audit-added { color: var(--moss) }
+.audit-edited { color: var(--ink-soft) }
+.audit-deleted { color: #8a3324 }
+.audit-made-admin { color: var(--gold) }
+.audit-removed-admin { color: #8a3324 }
+
+/* ---------- Gallery ---------- */
+/* Cards for pieces with no picture show the title inside the arch */
+.arch-text { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: .6rem;
+    padding: 1.2rem; text-align: center; font-family: var(--serif); font-size: 1.25rem; line-height: 1.2 }
+.arch:has(.arch-text) { position: relative }
+.character-card .arch-text { background: var(--paper-2); color: var(--ink) }
+.showcase-card .arch-text { background: var(--olive-2); color: var(--paper) }
+.arch-mark { font-size: 1.4rem; opacity: .7 }
+.showcase-card .arch img[referrerpolicy] { transition: transform .5s ease }
+
+/* Piece page: the image at full column width, literature in a readable measure */
+.artwork-page { max-width: 980px; margin-left: auto; margin-right: auto }
+.artwork-figure { margin: 0 }
+.artwork-figure .profile-artwork { margin: 0 auto }
+.literature { max-width: 42rem; font-size: 1.2rem; line-height: 1.7 }
+.literature h2 { font-family: var(--serif); font-size: 2rem; font-weight: 500; margin: 2rem 0 .8rem }
+.literature h3 { font-family: var(--serif); font-size: 1.5rem; font-weight: 500; margin: 1.6rem 0 .6rem }
+.literature h4 { font-family: var(--sans); font-size: .8rem; letter-spacing: .14em; text-transform: uppercase; margin: 1.4rem 0 .5rem }
+.literature > :first-child { margin-top: 0 }
+.literature p { margin: 0 0 1em }
+.literature blockquote { border-left: 2px solid var(--gold); margin: 1.2rem 0; padding: .2rem 0 .2rem 1.2rem; font-style: italic; color: var(--ink-soft) }
+.literature hr { border: 0; border-top: 1px solid var(--line-dark); margin: 2rem auto; width: 40%; opacity: 1 }
+.literature a { color: var(--moss) }
+.literature ul, .literature ol { padding-left: 1.4rem; margin-bottom: 1em }
+
+/* Rich text editor */
+.rich-editor { border: 1px solid var(--line-dark); border-radius: 10px; background: #F2EEE4; overflow: hidden }
+.rich-editor > textarea { border: 0; border-radius: 0; background: transparent }
+.rich-toolbar { display: flex; flex-wrap: wrap; align-items: center; gap: .15rem; padding: .4rem; border-bottom: 1px solid var(--line-dark);
+    background: var(--paper-2); position: sticky; top: 0; z-index: 2 }
+.rich-toolbar button { border: 1px solid transparent; background: none; color: var(--ink); font-family: var(--sans); font-size: .78rem;
+    min-width: 2rem; height: 2rem; padding: 0 .5rem; border-radius: 6px; line-height: 1 }
+.rich-toolbar button:hover { border-color: var(--line-dark) }
+.rich-toolbar button.active { background: var(--moss); color: var(--paper) }
+.rich-toolbar .sep { width: 1px; height: 1.2rem; background: var(--line-dark); margin: 0 .3rem }
+.rich-area { min-height: 22rem; max-height: 70vh; overflow-y: auto; padding: 1.2rem 1.4rem; outline: none; max-width: none; font-size: 1.15rem }
+.rich-area.is-empty::before { content: "Write here…"; color: var(--ink-soft); opacity: .6; position: absolute; pointer-events: none }
+.rich-area.is-empty { position: relative }
+.rich-editor:focus-within { border-color: var(--moss); box-shadow: 0 0 0 .2rem rgba(66, 79, 52, .15) }
+
+/* Image source switch + link preview */
+.image-mode { display: flex; gap: 1.4rem; font-family: var(--sans); font-size: .85rem }
+.image-mode label { display: flex; align-items: center; gap: .4rem; cursor: pointer }
+.image-mode input { accent-color: var(--moss) }
+.link-preview img { display: block; max-width: 100%; max-height: 360px; border-radius: 8px }
+.link-preview.is-broken img { display: none }
+.link-preview.is-broken::after { content: "That link didn't load as an image. Check it's a direct link to the picture."; font-family: var(--sans); font-size: .8rem; color: #8a3324 }
+
+/* Icon-only buttons (copy genotype) */
+.btn-icon { display: inline-flex; align-items: center; justify-content: center; width: 2.2rem; height: 2.2rem; padding: 0;
+    border: 1px solid var(--line-dark); border-radius: 8px; background: transparent; color: var(--ink);
+    font-family: var(--sans); font-size: .6rem; letter-spacing: .05em; transition: background .2s, color .2s, border-color .2s }
+.btn-icon:hover { background: var(--olive); border-color: var(--olive); color: var(--paper) }
+.btn-icon.is-copied { background: var(--moss); border-color: var(--moss); color: var(--paper) }
+.btn-icon-input { height: auto; width: 2.8rem; border-radius: 0; border-left: 0 }
+.genotype-box { gap: .6rem }
+
+/* Gallery form: featured characters */
+.subject-group { margin-bottom: 1.2rem }
+.subject-heading { font-size: .62rem; color: var(--ink-soft); margin-bottom: .4rem }
+.subject-row { display: grid; grid-template-columns: 1fr 8.5rem auto; gap: .5rem; margin-bottom: .5rem }
+.subject-row .subject-remove { padding: 0 .9rem; font-size: 1.1rem; line-height: 1 }
+
+/* Piece page: who's featured */
+.featured-list { display: flex; flex-wrap: wrap; gap: .5rem 1.4rem; margin: 0 0 2.5rem; padding: 1rem 0; border-top: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark) }
+.featured-list dt { font-size: .62rem; color: var(--ink-soft); margin: 0; align-self: center }
+.featured-list dd { margin: 0 .6rem 0 0; display: flex; flex-wrap: wrap; gap: .4rem }
+.featured-chip { display: inline-flex; align-items: baseline; gap: .45rem; padding: .25rem .75rem; border: 1px solid var(--line-dark); border-radius: 999px; text-decoration: none; color: var(--ink) }
+.featured-chip:hover { border-color: var(--moss); color: var(--moss) }
+.featured-chip .framing { font-family: var(--sans); font-size: .58rem; letter-spacing: .12em; text-transform: uppercase; color: var(--ink-soft) }
+.artwork-figure + .artwork-links { margin-top: -2rem }
+
+/* Banner above the navbar: always full width, height set by the image's own shape */
+.site-banner { line-height: 0; border-bottom: 1px solid var(--line-dark) }
+.site-banner img { display: block; width: 100%; height: auto }
+.banner-preview { display: block; width: 100%; height: auto; border: 1px solid var(--line-dark) }
+.banner-form { max-width: 720px }
+
+/* Home hero: the featured horse or gallery piece, linked */
+.hero-link { display: block; text-decoration: none }
+.hero-link .arch img { transition: transform .6s ease }
+.hero-link:hover .arch img { transform: scale(1.04) }
+.hero-figure .arch-text { background: var(--moss); color: var(--paper); font-size: 1.6rem }
+a.fig-label { color: var(--ink); text-decoration: none; max-width: 15rem; transition: transform .25s ease, box-shadow .25s ease }
+a.fig-label:hover { transform: rotate(-2deg) translateY(-3px); box-shadow: 0 12px 26px rgba(0, 0, 0, .2) }
+.fig-label .fig-name { display: block; font-size: 1.15rem }
+.fig-label .fig-name + .caps { margin-top: .3rem }
+.fig-label .caps:first-child { margin-top: 0 }
+
+/* Horse page: phenotype and genotype, one row each */
+.genetics { width: 100%; border-collapse: collapse; border-top: 1px solid var(--line-dark) }
+.genetics th { width: 6.6rem; font-size: .62rem; font-weight: 500; padding: .9rem .75rem 0 0; text-align: left; vertical-align: top; white-space: nowrap }
+.genetics td { padding: .55rem 0 0; vertical-align: top }
+.genetics tr:first-child th { padding-top: 1.1rem }
+.genetics tr:first-child td { padding-top: .75rem }
+.genetics-cell { display: flex; align-items: flex-start; gap: .5rem }
+.genetics-cell code { flex: 1; min-width: 0; background: var(--paper-2); padding: .4rem .65rem; border-radius: 6px; word-break: break-word;
+    font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .78rem; line-height: 1.5; color: var(--ink) }
+.genetics-cell .btn-icon { flex: none }
+
+/* Badge icon: eight round lobes with sharp dips between them, drawn for this site. Use <i class="icon-badge" aria-hidden="true"></i>;
+   it takes the text color and is 1em tall, like a font icon. */
+.icon-badge { display: inline-block; width: 1em; height: 1em; vertical-align: -.125em; background-color: currentColor;
+    -webkit-mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.28 3.02 L8.38 2.77 L8.50 2.53 L8.63 2.29 L8.78 2.07 L8.94 1.85 L9.12 1.65 L9.31 1.46 L9.51 1.28 L9.73 1.12 L9.95 0.97 L10.19 0.84 L10.43 0.73 L10.68 0.63 L10.94 0.55 L11.20 0.48 L11.46 0.44 L11.73 0.41 L12.00 0.40 L12.27 0.41 L12.54 0.44 L12.80 0.48 L13.06 0.55 L13.32 0.63 L13.57 0.73 L13.81 0.84 L14.05 0.97 L14.27 1.12 L14.49 1.28 L14.69 1.46 L14.88 1.65 L15.06 1.85 L15.22 2.07 L15.37 2.29 L15.50 2.53 L15.62 2.77 L15.72 3.02 L15.97 2.91 L16.22 2.82 L16.48 2.75 L16.74 2.70 L17.01 2.66 L17.28 2.64 L17.55 2.64 L17.82 2.66 L18.08 2.70 L18.35 2.75 L18.61 2.83 L18.86 2.92 L19.11 3.02 L19.35 3.15 L19.58 3.29 L19.80 3.44 L20.01 3.61 L20.20 3.80 L20.39 3.99 L20.56 4.20 L20.71 4.42 L20.85 4.65 L20.98 4.89 L21.08 5.14 L21.17 5.39 L21.25 5.65 L21.30 5.92 L21.34 6.18 L21.36 6.45 L21.36 6.72 L21.34 6.99 L21.30 7.26 L21.25 7.52 L21.18 7.78 L21.09 8.03 L20.98 8.28 L21.23 8.38 L21.47 8.50 L21.71 8.63 L21.93 8.78 L22.15 8.94 L22.35 9.12 L22.54 9.31 L22.72 9.51 L22.88 9.73 L23.03 9.95 L23.16 10.19 L23.27 10.43 L23.37 10.68 L23.45 10.94 L23.52 11.20 L23.56 11.46 L23.59 11.73 L23.60 12.00 L23.59 12.27 L23.56 12.54 L23.52 12.80 L23.45 13.06 L23.37 13.32 L23.27 13.57 L23.16 13.81 L23.03 14.05 L22.88 14.27 L22.72 14.49 L22.54 14.69 L22.35 14.88 L22.15 15.06 L21.93 15.22 L21.71 15.37 L21.47 15.50 L21.23 15.62 L20.98 15.72 L21.09 15.97 L21.18 16.22 L21.25 16.48 L21.30 16.74 L21.34 17.01 L21.36 17.28 L21.36 17.55 L21.34 17.82 L21.30 18.08 L21.25 18.35 L21.17 18.61 L21.08 18.86 L20.98 19.11 L20.85 19.35 L20.71 19.58 L20.56 19.80 L20.39 20.01 L20.20 20.20 L20.01 20.39 L19.80 20.56 L19.58 20.71 L19.35 20.85 L19.11 20.98 L18.86 21.08 L18.61 21.17 L18.35 21.25 L18.08 21.30 L17.82 21.34 L17.55 21.36 L17.28 21.36 L17.01 21.34 L16.74 21.30 L16.48 21.25 L16.22 21.18 L15.97 21.09 L15.72 20.98 L15.62 21.23 L15.50 21.47 L15.37 21.71 L15.22 21.93 L15.06 22.15 L14.88 22.35 L14.69 22.54 L14.49 22.72 L14.27 22.88 L14.05 23.03 L13.81 23.16 L13.57 23.27 L13.32 23.37 L13.06 23.45 L12.80 23.52 L12.54 23.56 L12.27 23.59 L12.00 23.60 L11.73 23.59 L11.46 23.56 L11.20 23.52 L10.94 23.45 L10.68 23.37 L10.43 23.27 L10.19 23.16 L9.95 23.03 L9.73 22.88 L9.51 22.72 L9.31 22.54 L9.12 22.35 L8.94 22.15 L8.78 21.93 L8.63 21.71 L8.50 21.47 L8.38 21.23 L8.28 20.98 L8.03 21.09 L7.78 21.18 L7.52 21.25 L7.26 21.30 L6.99 21.34 L6.72 21.36 L6.45 21.36 L6.18 21.34 L5.92 21.30 L5.65 21.25 L5.39 21.17 L5.14 21.08 L4.89 20.98 L4.65 20.85 L4.42 20.71 L4.20 20.56 L3.99 20.39 L3.80 20.20 L3.61 20.01 L3.44 19.80 L3.29 19.58 L3.15 19.35 L3.02 19.11 L2.92 18.86 L2.83 18.61 L2.75 18.35 L2.70 18.08 L2.66 17.82 L2.64 17.55 L2.64 17.28 L2.66 17.01 L2.70 16.74 L2.75 16.48 L2.82 16.22 L2.91 15.97 L3.02 15.72 L2.77 15.62 L2.53 15.50 L2.29 15.37 L2.07 15.22 L1.85 15.06 L1.65 14.88 L1.46 14.69 L1.28 14.49 L1.12 14.27 L0.97 14.05 L0.84 13.81 L0.73 13.57 L0.63 13.32 L0.55 13.06 L0.48 12.80 L0.44 12.54 L0.41 12.27 L0.40 12.00 L0.41 11.73 L0.44 11.46 L0.48 11.20 L0.55 10.94 L0.63 10.68 L0.73 10.43 L0.84 10.19 L0.97 9.95 L1.12 9.73 L1.28 9.51 L1.46 9.31 L1.65 9.12 L1.85 8.94 L2.07 8.78 L2.29 8.63 L2.53 8.50 L2.77 8.38 L3.02 8.28 L2.91 8.03 L2.82 7.78 L2.75 7.52 L2.70 7.26 L2.66 6.99 L2.64 6.72 L2.64 6.45 L2.66 6.18 L2.70 5.92 L2.75 5.65 L2.83 5.39 L2.92 5.14 L3.02 4.89 L3.15 4.65 L3.29 4.42 L3.44 4.20 L3.61 3.99 L3.80 3.80 L3.99 3.61 L4.20 3.44 L4.42 3.29 L4.65 3.15 L4.89 3.02 L5.14 2.92 L5.39 2.83 L5.65 2.75 L5.92 2.70 L6.18 2.66 L6.45 2.64 L6.72 2.64 L6.99 2.66 L7.26 2.70 L7.52 2.75 L7.78 2.82 L8.03 2.91Z'/%3E%3C/svg%3E") center / contain no-repeat; mask: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M8.28 3.02 L8.38 2.77 L8.50 2.53 L8.63 2.29 L8.78 2.07 L8.94 1.85 L9.12 1.65 L9.31 1.46 L9.51 1.28 L9.73 1.12 L9.95 0.97 L10.19 0.84 L10.43 0.73 L10.68 0.63 L10.94 0.55 L11.20 0.48 L11.46 0.44 L11.73 0.41 L12.00 0.40 L12.27 0.41 L12.54 0.44 L12.80 0.48 L13.06 0.55 L13.32 0.63 L13.57 0.73 L13.81 0.84 L14.05 0.97 L14.27 1.12 L14.49 1.28 L14.69 1.46 L14.88 1.65 L15.06 1.85 L15.22 2.07 L15.37 2.29 L15.50 2.53 L15.62 2.77 L15.72 3.02 L15.97 2.91 L16.22 2.82 L16.48 2.75 L16.74 2.70 L17.01 2.66 L17.28 2.64 L17.55 2.64 L17.82 2.66 L18.08 2.70 L18.35 2.75 L18.61 2.83 L18.86 2.92 L19.11 3.02 L19.35 3.15 L19.58 3.29 L19.80 3.44 L20.01 3.61 L20.20 3.80 L20.39 3.99 L20.56 4.20 L20.71 4.42 L20.85 4.65 L20.98 4.89 L21.08 5.14 L21.17 5.39 L21.25 5.65 L21.30 5.92 L21.34 6.18 L21.36 6.45 L21.36 6.72 L21.34 6.99 L21.30 7.26 L21.25 7.52 L21.18 7.78 L21.09 8.03 L20.98 8.28 L21.23 8.38 L21.47 8.50 L21.71 8.63 L21.93 8.78 L22.15 8.94 L22.35 9.12 L22.54 9.31 L22.72 9.51 L22.88 9.73 L23.03 9.95 L23.16 10.19 L23.27 10.43 L23.37 10.68 L23.45 10.94 L23.52 11.20 L23.56 11.46 L23.59 11.73 L23.60 12.00 L23.59 12.27 L23.56 12.54 L23.52 12.80 L23.45 13.06 L23.37 13.32 L23.27 13.57 L23.16 13.81 L23.03 14.05 L22.88 14.27 L22.72 14.49 L22.54 14.69 L22.35 14.88 L22.15 15.06 L21.93 15.22 L21.71 15.37 L21.47 15.50 L21.23 15.62 L20.98 15.72 L21.09 15.97 L21.18 16.22 L21.25 16.48 L21.30 16.74 L21.34 17.01 L21.36 17.28 L21.36 17.55 L21.34 17.82 L21.30 18.08 L21.25 18.35 L21.17 18.61 L21.08 18.86 L20.98 19.11 L20.85 19.35 L20.71 19.58 L20.56 19.80 L20.39 20.01 L20.20 20.20 L20.01 20.39 L19.80 20.56 L19.58 20.71 L19.35 20.85 L19.11 20.98 L18.86 21.08 L18.61 21.17 L18.35 21.25 L18.08 21.30 L17.82 21.34 L17.55 21.36 L17.28 21.36 L17.01 21.34 L16.74 21.30 L16.48 21.25 L16.22 21.18 L15.97 21.09 L15.72 20.98 L15.62 21.23 L15.50 21.47 L15.37 21.71 L15.22 21.93 L15.06 22.15 L14.88 22.35 L14.69 22.54 L14.49 22.72 L14.27 22.88 L14.05 23.03 L13.81 23.16 L13.57 23.27 L13.32 23.37 L13.06 23.45 L12.80 23.52 L12.54 23.56 L12.27 23.59 L12.00 23.60 L11.73 23.59 L11.46 23.56 L11.20 23.52 L10.94 23.45 L10.68 23.37 L10.43 23.27 L10.19 23.16 L9.95 23.03 L9.73 22.88 L9.51 22.72 L9.31 22.54 L9.12 22.35 L8.94 22.15 L8.78 21.93 L8.63 21.71 L8.50 21.47 L8.38 21.23 L8.28 20.98 L8.03 21.09 L7.78 21.18 L7.52 21.25 L7.26 21.30 L6.99 21.34 L6.72 21.36 L6.45 21.36 L6.18 21.34 L5.92 21.30 L5.65 21.25 L5.39 21.17 L5.14 21.08 L4.89 20.98 L4.65 20.85 L4.42 20.71 L4.20 20.56 L3.99 20.39 L3.80 20.20 L3.61 20.01 L3.44 19.80 L3.29 19.58 L3.15 19.35 L3.02 19.11 L2.92 18.86 L2.83 18.61 L2.75 18.35 L2.70 18.08 L2.66 17.82 L2.64 17.55 L2.64 17.28 L2.66 17.01 L2.70 16.74 L2.75 16.48 L2.82 16.22 L2.91 15.97 L3.02 15.72 L2.77 15.62 L2.53 15.50 L2.29 15.37 L2.07 15.22 L1.85 15.06 L1.65 14.88 L1.46 14.69 L1.28 14.49 L1.12 14.27 L0.97 14.05 L0.84 13.81 L0.73 13.57 L0.63 13.32 L0.55 13.06 L0.48 12.80 L0.44 12.54 L0.41 12.27 L0.40 12.00 L0.41 11.73 L0.44 11.46 L0.48 11.20 L0.55 10.94 L0.63 10.68 L0.73 10.43 L0.84 10.19 L0.97 9.95 L1.12 9.73 L1.28 9.51 L1.46 9.31 L1.65 9.12 L1.85 8.94 L2.07 8.78 L2.29 8.63 L2.53 8.50 L2.77 8.38 L3.02 8.28 L2.91 8.03 L2.82 7.78 L2.75 7.52 L2.70 7.26 L2.66 6.99 L2.64 6.72 L2.64 6.45 L2.66 6.18 L2.70 5.92 L2.75 5.65 L2.83 5.39 L2.92 5.14 L3.02 4.89 L3.15 4.65 L3.29 4.42 L3.44 4.20 L3.61 3.99 L3.80 3.80 L3.99 3.61 L4.20 3.44 L4.42 3.29 L4.65 3.15 L4.89 3.02 L5.14 2.92 L5.39 2.83 L5.65 2.75 L5.92 2.70 L6.18 2.66 L6.45 2.64 L6.72 2.64 L6.99 2.66 L7.26 2.70 L7.52 2.75 L7.78 2.82 L8.03 2.91Z'/%3E%3C/svg%3E") center / contain no-repeat }
+
+/* Horse page: the story, full width below the image and details */
+.story-section { width: 100%; border: 1px solid var(--line-dark); border-radius: 14px; background: transparent;
+    box-shadow: 0 4px 14px -6px rgba(35, 38, 27, .28); padding: 2rem 2.2rem }
+.story-section .literature { max-width: none }
+.story-section .literature > :last-child { margin-bottom: 0 }
+/* "Story" label: a darker strip across the top of the card */
+.story-section .story-heading { margin: -2rem -2.2rem 1.8rem; padding: 1rem 2.2rem; background: var(--paper-2);
+    border-bottom: 1px solid var(--line-dark); border-radius: 13px 13px 0 0; font-size: .68rem; letter-spacing: .2em }
+@media (max-width: 575.98px) {
+    .story-section { padding: 1.4rem 1.2rem }
+    .story-section .story-heading { margin: -1.4rem -1.2rem 1.4rem; padding: .9rem 1.2rem }
+}
+
+/* Breed pages: the description (framed like a horse's story) and its editor */
+.breed-description { margin-bottom: 1rem }
+.breed-description-form .rich-area { min-height: 26rem }
+
+/* Admin background page */
+.bg-form { max-width: 1000px }
+.bg-types { flex-wrap: wrap; gap: .6rem 1.4rem }
+.bg-form .form-control-color { width: 4.5rem; height: 2.6rem; padding: .25rem; border-radius: 8px }
+.bg-preview { position: relative; aspect-ratio: 16 / 10; border: 1px solid var(--line-dark); border-radius: 10px; overflow: hidden }
+.bg-preview-paper { position: absolute; inset: 0 22%; background: var(--paper); box-shadow: 0 0 24px rgba(0, 0, 0, .45) }
+
+/* Home gallery row: the "Full Gallery →" button inside the last arch */
+.arch-btn { display: inline-flex; align-items: center; gap: .6rem; font-family: var(--sans); font-size: .7rem; font-weight: 500;
+    letter-spacing: .14em; white-space: nowrap; padding: .65rem 1rem; border: 1px solid currentColor; border-radius: 999px;
+    transition: background .25s ease, color .25s ease, border-color .25s ease }
+.arch-btn span { font-size: 1rem; line-height: 1; letter-spacing: 0 }
+.showcase-card:hover .arch-btn { background: var(--paper); border-color: var(--paper); color: var(--olive-2) }
+
+/* Horse page: the artwork column, as tall as the info column on wide screens. The Official Base
+   toggle sits at its top right, the artwork in the middle, the links at the bottom left. */
+.profile-art-col { display: flex; flex-direction: column }
+.art-stage { flex: 1 0 auto; display: flex; flex-direction: column; align-items: flex-start; margin: 0 }
+.art-stage > .profile-artwork, .art-stage > .arch-outline { margin-top: auto; margin-bottom: auto }
+.art-stage > .arch-outline { align-self: stretch }
+.profile-art-col > .image-links { margin-top: 1.2rem }
+.art-toggle { order: -1; align-self: flex-end; margin-bottom: 1rem; font-family: var(--sans); font-size: .62rem; font-weight: 500;
+    letter-spacing: .14em; color: var(--ink); background: rgba(232, 227, 214, .88); border: 1px solid var(--line-dark);
+    border-radius: 999px; padding: .45rem .9rem; box-shadow: 0 4px 12px -4px rgba(35, 38, 27, .35);
+    transition: background .2s ease, color .2s ease }
+.art-toggle:hover { border-color: var(--moss) }
+.art-toggle[aria-pressed="true"] { background: var(--moss); border-color: var(--moss); color: var(--paper) }
+
+/* Horse form: the current base artwork */
+.base-art-current { display: flex; align-items: center; gap: 1rem }
+.base-art-current img { width: 6rem; height: 4.5rem; object-fit: contain; background: var(--paper-2); border: 1px solid var(--line-dark); border-radius: 6px }
+
+/* About / Privacy pages */
+.info-page .story-section { max-width: 52rem }
+
+/* ---------- Horse page: Info / Lineage / Foals tabs ---------- */
+.profile-tabs { display: flex; gap: 1.8rem; list-style: none; margin: 1.5rem 0 0; padding: 0 .2rem }
+.profile-tabs button { background: none; border: 0; border-bottom: 1px solid transparent; padding: 0 0 .45rem; font-family: var(--sans);
+    font-size: .68rem; font-weight: 500; letter-spacing: .16em; color: var(--ink-soft); transition: color .2s ease, border-color .2s ease }
+.profile-tabs button:hover { color: var(--ink) }
+.profile-tabs button.active { color: var(--ink); border-bottom-color: var(--ink) }
+.profile-tabs .tab-count { display: inline-block; margin-left: .35rem; padding: 0 .4rem; border-radius: 999px; background: var(--paper-2);
+    color: var(--ink-soft); font-size: .6rem; letter-spacing: .05em }
+.profile-card-tabbed { margin-top: .8rem; container-type: inline-size; container-name: profile }
+.tab-empty { margin: 0; color: var(--ink-soft) }
+
+/* Lineage: a pedigree table. Each column is a generation; brackets join each horse to its parents.
+   Lines: td::before is the line coming in from the left, td::after the bracket's half (upper or lower),
+   .ped-card::after the line going out to the next generation. */
+.pedigree { width: 100%; border-collapse: collapse; table-layout: fixed }
+.pedigree td { position: relative; vertical-align: middle; padding: .25rem .5rem }
+.pedigree td.gen-1 { padding-left: 0 }
+.pedigree td.gen-3 { padding-right: 0 }
+.ped-card { position: relative; padding: .35rem .5rem; border: 1px solid var(--line-dark); border-radius: 8px; background: rgba(255, 255, 255, .25) }
+.gen-1 .ped-card { border-color: rgba(35, 38, 27, .45) }
+.ped-code { display: block; font-size: .55rem; letter-spacing: .14em; color: var(--ink-soft); cursor: help; width: fit-content }
+.ped-name { display: block; font-family: var(--serif); font-size: .86rem; line-height: 1.3; overflow-wrap: break-word; hyphens: auto }
+.gen-1 .ped-name { font-size: .95rem }
+.ped-name a { color: var(--moss); text-underline-offset: .2rem }
+.ped-name a:hover { color: var(--gold) }
+.ped-unknown { border-style: dashed }
+.ped-card.has-tip { cursor: help }
+.ped-card.has-tip::before { content: ""; position: absolute; top: .45rem; right: .45rem; width: .35rem; height: .35rem; border-radius: 50%; background: var(--gold) }
+.popover { --bs-popover-bg: var(--moss); --bs-popover-border-color: var(--moss); --bs-popover-header-bg: var(--moss); --bs-popover-header-color: var(--paper); --bs-popover-body-color: var(--paper); --bs-popover-max-width: 20rem; --bs-popover-header-padding-y: .5rem; --bs-popover-body-padding-y: .55rem; --bs-popover-body-padding-x: .75rem; --bs-popover-header-padding-x: .75rem }
+.popover-header { font-family: var(--sans); font-size: .6rem; letter-spacing: .16em; text-transform: uppercase; border-bottom-color: rgba(232, 227, 214, .2) }
+.popover-body { font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .8rem; line-height: 1.6 }
+.popover .tip-label { font-family: var(--sans); font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-right: .4rem }
+.ped-unknown .ped-name { color: var(--ink-soft); font-style: italic; opacity: .65 }
+.pedigree td.gen-1 .ped-card::after, .pedigree td.gen-2 .ped-card::after {
+    content: ""; position: absolute; left: 100%; top: 50%; width: calc(.5rem + 1px); border-top: 1px solid var(--line-dark) }
+.pedigree td.gen-2::before, .pedigree td.gen-3::before {
+    content: ""; position: absolute; left: 0; top: 50%; width: .5rem; border-top: 1px solid var(--line-dark) }
+.pedigree td.upper::after, .pedigree td.lower::after { content: ""; position: absolute; left: 0; border-left: 1px solid var(--line-dark) }
+.pedigree td.upper::after { top: 50%; bottom: 0 }
+.pedigree td.lower::after { top: 0; bottom: 50% }
+
+/* Narrow (phones, or a narrow card): the same cells as an indented tree, read top to bottom */
+@container profile (max-width: 22rem) {
+    .pedigree, .pedigree tbody, .pedigree tr, .pedigree td { display: block; width: auto }
+    .pedigree td { padding: .2rem 0 }
+    .pedigree td.gen-2 { padding-left: 1.4rem }
+    .pedigree td.gen-3 { padding-left: 2.8rem }
+    .pedigree td.gen-1.lower { margin-top: .9rem } /* gap between the sire's side and the dam's */
+    .pedigree td.gen-1 .ped-card::after, .pedigree td.gen-2 .ped-card::after, .pedigree td.upper::after, .pedigree td.lower::after { display: none }
+    /* An elbow from the parent above into each card */
+    .pedigree td.gen-2::before, .pedigree td.gen-3::before { left: auto; top: 0; width: .7rem; height: 50%; border-top: 0;
+        border-left: 1px solid var(--line-dark); border-bottom: 1px solid var(--line-dark); border-bottom-left-radius: 4px }
+    .pedigree td.gen-2::before { margin-left: -1rem }
+    .pedigree td.gen-3::before { margin-left: -1rem }
+}
+
+/* Foals: a list; hovering (or focusing) a foal shows its phenotype and genotype */
+.foal-list { list-style: none; margin: 0; padding: 0 }
+.foal-item { display: flex; align-items: baseline; justify-content: space-between; gap: 1rem; padding: .7rem .5rem;
+    border-bottom: 1px solid var(--line-dark); border-radius: 6px; transition: background .2s ease }
+.foal-item:first-child { padding-top: .2rem }
+.foal-item:last-child { border-bottom: 0; padding-bottom: .2rem }
+.foal-item[data-bs-toggle] { cursor: help }
+.foal-item[data-bs-toggle]:hover, .foal-item[data-bs-toggle]:focus-visible { background: var(--paper-2); outline: 0 }
+.foal-name { font-family: var(--serif); font-size: 1.15rem; line-height: 1.2 }
+.foal-name a { color: var(--moss); text-underline-offset: .2rem }
+.foal-name a:hover { color: var(--gold) }
+.foal-sex { font-size: .62rem; letter-spacing: .14em; color: var(--ink-soft); white-space: nowrap }
+.tooltip { --bs-tooltip-bg: var(--moss); --bs-tooltip-color: var(--paper); --bs-tooltip-max-width: 20rem; --bs-tooltip-opacity: 1 }
+.tooltip-inner { text-align: left; padding: .55rem .75rem; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .8rem; line-height: 1.6 }
+.tooltip .tip-label { font-family: var(--sans); font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-right: .4rem }
+
+/* Horse form: the Lineage and Foals sections */
+.form-section > summary { cursor: pointer; margin-bottom: .6rem }
+.lineage-fields { display: grid; gap: .45rem }
+.lineage-field { display: grid; grid-template-columns: 4.2rem 1fr 1fr; gap: .5rem; align-items: center }
+.lineage-field > [name$="[phenotype]"] { grid-column: 2 }
+.lineage-field > .lineage-code { grid-row: span 2; align-self: start; padding-top: .55rem }
+.lineage-field.gen-2 { padding-left: 1rem }
+.lineage-field.gen-3 { padding-left: 2rem }
+.lineage-field.lineage-side:not(:first-child) { margin-top: .9rem }
+.lineage-field:not(:last-child) { padding-bottom: .45rem; border-bottom: 1px dashed var(--line-dark) }
+.lineage-code { font-size: .62rem; letter-spacing: .14em; color: var(--ink-soft); cursor: help }
+.foal-rows { display: grid; gap: .9rem }
+.foal-row { display: grid; grid-template-columns: 1fr 9rem auto; gap: .5rem; padding-bottom: .9rem; border-bottom: 1px dashed var(--line-dark) }
+.foal-row > [name$="[url]"] { grid-column: 1 / 3 }
+.foal-row > [name$="[phenotype]"] { grid-column: 1 }
+.foal-row > [name$="[genotype]"] { grid-column: 2 / 4 }
+.foal-row > .foal-remove { grid-column: 3; grid-row: 1 }
+@media (max-width: 575.98px) {
+    .lineage-field { grid-template-columns: 1fr; gap: .3rem }
+    .lineage-field > * { grid-column: 1 !important; grid-row: auto !important }
+    .foal-row { grid-template-columns: 1fr auto }
+    .foal-row > * { grid-column: 1 / -1 !important }
+    .foal-row > .foal-remove { grid-column: 2 !important; grid-row: 1; justify-self: end }
+    .foal-row > [name$="[name]"] { grid-column: 1 !important }
+}
+
+/* Admin: Breeds table and the Menus editor */
+.breed-rename { display: flex; gap: .5rem; align-items: center; min-width: 16rem }
+.breed-table .order-btn { padding: .3rem .6rem }
+.breed-table .order-btn:disabled { opacity: .3 }
+.menu-rows { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem }
+.menu-row { display: grid; grid-template-columns: 4.2rem 1fr auto; gap: .5rem; align-items: center; padding: .45rem .55rem; border: 1px solid var(--line-dark); background: rgba(255, 255, 255, .25) }
+.menu-row-link { grid-template-columns: 4.2rem 1fr 1.3fr auto }
+.menu-row-divider { background: transparent; border-style: dashed }
+.menu-kind { font-size: .58rem; letter-spacing: .14em; color: var(--ink-soft) }
+.menu-divider-line { display: block; height: 1px; background: var(--ink-soft); opacity: .45 }
+.menu-tools { display: flex; gap: .25rem }
+.menu-tools .btn-site { padding: .3rem .55rem; font-size: .8rem; line-height: 1 }
+@media (max-width: 575.98px) {
+    .menu-row, .menu-row-link { grid-template-columns: 1fr auto }
+    .menu-row > .menu-kind { grid-column: 1 / -1 }
+    .menu-row-link > input { grid-column: 1 }
+    .menu-row-link > .menu-tools { grid-column: 2; grid-row: 2 }
+}
+.lineage-filled { color: var(--moss); margin-top: -.2rem }
+
+/* Horse page: the prestige bar at the top of the Info tab */
+.prestige { margin-bottom: .9rem; padding-bottom: .75rem; border-bottom: 1px solid var(--line-dark) }
+.prestige-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem 1rem; margin-bottom: .3rem }
+.prestige-value { font-size: .66rem; color: var(--ink-soft) }
+.prestige-rank { opacity: .6 }
+.prestige-bar { height: .45rem; border: 1px solid var(--line-dark); border-radius: 999px; background: rgba(255, 255, 255, .35); overflow: hidden }
+.prestige-bar > span { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg, var(--moss), var(--gold)); transition: width .6s ease }
+.prestige-scale { display: flex; justify-content: space-between; margin-top: .15rem; font-family: var(--sans); font-size: .56rem; letter-spacing: .1em; color: var(--ink-soft) }
+
+/* Horse form: the shorter "Other" editor; horse page: its text in the Info tab */
+.editor-short .rich-area { min-height: 9rem }
+.editor-short textarea { min-height: 9rem }
+.other-info { font-size: 1.05rem }
+.other-info > :last-child { margin-bottom: 0 }
+
+/* Horse page: edit and delete icons at the top right of the profile row (in the gutter above the columns) */
+.profile-row { position: relative }
+.profile-actions { position: absolute; top: calc(var(--bs-gutter-y) * .5 - 1.1rem); right: calc(var(--bs-gutter-x) * .5); width: auto; padding: 0; display: flex; gap: .4rem; z-index: 2 }
+.profile-actions .btn-icon { width: 2rem; height: 2rem; border-radius: 6px }
+.btn-icon-danger { color: #7A2E1E; border-color: rgba(122, 46, 30, .45) }
+.btn-icon-danger:hover { background: #7A2E1E; border-color: #7A2E1E; color: var(--paper) }
+.profile-actions ~ .col-lg-5 .page-title { padding-right: 4.8rem } /* long names wrap before the icons */
+@media (max-width: 991.98px) {
+    /* Stacked columns: the Official Base toggle also sits at the top right, so the icons get their own line above it. */
+    .profile-actions { position: static; width: 100%; padding: 0 calc(var(--bs-gutter-x) * .5); justify-content: flex-end; margin-bottom: calc(var(--bs-gutter-y) * -1 + .5rem) }
+    .profile-actions ~ .col-lg-5 .page-title { padding-right: 0 }
 }

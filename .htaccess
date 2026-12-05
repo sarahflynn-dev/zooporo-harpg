@@ -1,3 +1,11 @@
 RewriteEngine On
+
+# Never serve the database, code folders, or PHP files other than index.php by URL.
+RewriteRule ^(data|includes|pages|bin)(/|$) - [F,L]
+# Nor hidden files and folders such as .git/ (the server's copy of the site is a git checkout).
+RewriteRule (^|/)\.(?!well-known(/|$)) - [F,L]
+RewriteCond %{REQUEST_URI} !^/index\.php$
+RewriteRule \.php$ - [F,L]
+
 RewriteCond %{REQUEST_FILENAME} !-f
 RewriteRule ^ index.php [L,QSA]

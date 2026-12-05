@@ -1,0 +1,7 @@
+# Only serve images from here; never run scripts.
+Options -ExecCGI -Indexes
+RemoveHandler .php .phtml .phar
+RemoveType .php .phtml .phar
+<FilesMatch "\.(?i:php\d?|phtml|phar|htaccess)$">
+    Require all denied
+</FilesMatch>

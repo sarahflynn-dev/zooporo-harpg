@@ -1,0 +1,15 @@
+# Database and uploads are local data, not source.
+data/*
+!data/.htaccess
+uploads/*
+!uploads/.htaccess
+
+# Local secrets
+config.php
+
+# SSH keys (never commit these; keep them in ~/.ssh)
+*.ppk
+*.pem
+harpgpub
+id_rsa*
+id_ed25519*
