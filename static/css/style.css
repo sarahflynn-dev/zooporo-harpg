@@ -458,6 +458,8 @@ footer a:hover { color: var(--gold) }
 .btn-site:hover { background: var(--moss); border-color: var(--moss); color: var(--paper) }
 .btn-ghost { background: transparent; color: var(--ink) }
 .btn-ghost:hover { background: var(--paper-2); color: var(--ink); border-color: var(--olive) }
+/* Save / Cancel on edit pages, under the title and under the form: smaller and rounded */
+.form-actions .btn-site { padding: .5rem 1.1rem; border-radius: 999px }
 .btn-danger-site { background: transparent; color: #7A2E1E; border-color: #7A2E1E }
 .btn-danger-site:hover { background: #7A2E1E; border-color: #7A2E1E }
 

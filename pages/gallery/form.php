@@ -62,7 +62,7 @@ $pageTitle = $editing ? 'Edit ' . $a['title'] : 'Add to the gallery';
 ?>
 <section class="page-section">
 	<h1 class="display page-title mb-4"><?= e($pageTitle) ?></h1>
-	<div class="d-flex gap-3 mb-4 form-actions"><?php // under the title; the button submits the form below by its id ?>
+	<div class="d-flex gap-3 mb-4 form-actions"><?php // also repeated under the form; the buttons submit the form by its id ?>
 		<button class="btn-site" type="submit" form="gallery-form"><?= $editing ? 'Save changes' : 'Add to gallery' ?></button>
 		<a class="btn-site btn-ghost" href="<?= $editing ? '/gallery/' . $a['id'] : '/gallery' ?>">Cancel</a>
 	</div>
@@ -132,6 +132,10 @@ $pageTitle = $editing ? 'Edit ' . $a['title'] : 'Add to the gallery';
 			</div>
 		</div>
 	</form>
+	<div class="d-flex gap-3 mt-4 form-actions">
+		<button class="btn-site" type="submit" form="gallery-form"><?= $editing ? 'Save changes' : 'Add to gallery' ?></button>
+		<a class="btn-site btn-ghost" href="<?= $editing ? '/gallery/' . $a['id'] : '/gallery' ?>">Cancel</a>
+	</div>
 </section>
 <script src="<?= asset('/static/js/rich-editor.js') ?>" defer></script>
 <script src="<?= asset('/static/js/horse-form.js') ?>" defer></script>

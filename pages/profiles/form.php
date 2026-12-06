@@ -118,7 +118,7 @@ $pageTitle = $editing ? 'Edit ' . $p['name'] : ($type['new_title'] ?? 'New ' . u
 ?>
 <section class="page-section">
 	<h1 class="display page-title mb-4"><?= e($pageTitle) ?></h1>
-	<div class="d-flex gap-3 mb-4 form-actions"><?php // under the title; the button submits the form below by its id ?>
+	<div class="d-flex gap-3 mb-4 form-actions"><?php // also repeated under the form; the buttons submit the form by its id ?>
 		<button class="btn-site" type="submit" form="profile-form"><?= $editing ? 'Save changes' : 'Add ' . e($type['one']) ?></button>
 		<a class="btn-site btn-ghost" href="<?= $editing ? "/$slug/{$p['id']}" : "/$slug" ?>">Cancel</a>
 	</div>
@@ -279,6 +279,10 @@ $pageTitle = $editing ? 'Edit ' . $p['name'] : ($type['new_title'] ?? 'New ' . u
 			</div>
 		</div>
 	</form>
+	<div class="d-flex gap-3 mt-4 form-actions">
+		<button class="btn-site" type="submit" form="profile-form"><?= $editing ? 'Save changes' : 'Add ' . e($type['one']) ?></button>
+		<a class="btn-site btn-ghost" href="<?= $editing ? "/$slug/{$p['id']}" : "/$slug" ?>">Cancel</a>
+	</div>
 </section>
 <script src="<?= asset('/static/js/rich-editor.js') ?>" defer></script>
 <?php if ($linkOwner): ?><script src="<?= asset('/static/js/horse-form.js') ?>" defer></script><?php endif ?>

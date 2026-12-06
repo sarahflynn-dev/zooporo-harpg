@@ -41,6 +41,10 @@ $body = $saved ?: $info['default'];
 			<?php $editorName = 'body'; $editorLabel = $info['title'] . ' page'; $editorValue = $body; require __DIR__ . '/_rich_editor.php'; ?>
 			<p class="form-text">Save with it empty to go back to the starter text.</p>
 		</form>
+		<div class="d-flex gap-3 mt-4 form-actions">
+			<button class="btn-site" type="submit" form="page-edit">Save page</button>
+			<a class="btn-site btn-ghost" href="/<?= $slug ?>">Cancel</a>
+		</div>
 		<script src="<?= asset('/static/js/rich-editor.js') ?>" defer></script>
 	<?php else: ?>
 		<?php // Saved text is sanitized when saved (sanitize_literature); the defaults are written in code. ?>

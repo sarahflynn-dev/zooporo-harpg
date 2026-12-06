@@ -132,7 +132,7 @@ $siteHorses = site_horses_for_lineage($editing ? (int) $c['id'] : 0); // lineage
 ?>
 <section class="page-section">
 	<h1 class="display page-title mb-4"><?= e($pageTitle) ?></h1>
-	<div class="d-flex gap-3 mb-4 form-actions"><?php // under the title; the button submits the form below by its id ?>
+	<div class="d-flex gap-3 mb-4 form-actions"><?php // also repeated under the form; the buttons submit the form by its id ?>
 		<button class="btn-site" type="submit" form="horse-form"><?= $editing ? 'Save changes' : 'Add horse' ?></button>
 		<a class="btn-site btn-ghost" href="<?= $editing ? '/horses/' . $c['id'] : '/horses' ?>">Cancel</a>
 	</div>
@@ -338,6 +338,10 @@ $siteHorses = site_horses_for_lineage($editing ? (int) $c['id'] : 0); // lineage
 			</div>
 		</div>
 	</form>
+	<div class="d-flex gap-3 mt-4 form-actions">
+		<button class="btn-site" type="submit" form="horse-form"><?= $editing ? 'Save changes' : 'Add horse' ?></button>
+		<a class="btn-site btn-ghost" href="<?= $editing ? '/horses/' . $c['id'] : '/horses' ?>">Cancel</a>
+	</div>
 </section>
 <script src="<?= asset('/static/js/horse-form.js') ?>" defer></script>
 <script src="<?= asset('/static/js/rich-editor.js') ?>" defer></script>

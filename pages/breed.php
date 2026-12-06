@@ -44,6 +44,10 @@ $characters = $stmt->fetchAll();
 			<p class="form-text mt-0">History, standards, temperament, colors… Save with it empty to remove the description.</p>
 			<?php $editorName = 'description'; $editorLabel = breeds()[$slug] . ' description'; $editorValue = $description; require __DIR__ . '/_rich_editor.php'; ?>
 		</form>
+		<div class="d-flex gap-3 mt-4 form-actions">
+			<button class="btn-site" type="submit" form="description-edit">Save description</button>
+			<a class="btn-site btn-ghost" href="/breeds/<?= $slug ?>">Cancel</a>
+		</div>
 		<script src="<?= asset('/static/js/rich-editor.js') ?>" defer></script>
 	<?php elseif ($description): ?>
 		<?php // Sanitized when saved (sanitize_literature), so it is printed as HTML. ?>
