@@ -44,3 +44,17 @@ if (window.bootstrap) {
     document.querySelectorAll('[data-bs-toggle="tooltip"]').forEach((el) => new bootstrap.Tooltip(el));
     document.querySelectorAll('[data-bs-toggle="popover"]').forEach((el) => new bootstrap.Popover(el)); // lineage genetics
 }
+
+// An abbreviation field (a breed's, a pet species') is required while the name it shortens is over
+// 16 characters (SHORT_LABEL_MAX in includes/breeds.php); the server checks this too.
+document.querySelectorAll('[data-abbr-of]').forEach((abbr) => {
+    const source = document.getElementById(abbr.dataset.abbrOf);
+    if (!source) return;
+    const update = () => {
+        abbr.required = [...source.value.trim()].length > 16;
+        if (!abbr.required || abbr.value.trim()) abbr.classList.remove('is-invalid');
+    };
+    source.addEventListener('input', update);
+    abbr.addEventListener('input', update);
+    update();
+});

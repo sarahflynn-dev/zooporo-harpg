@@ -62,10 +62,14 @@ $pageTitle = $editing ? 'Edit ' . $a['title'] : 'Add to the gallery';
 ?>
 <section class="page-section">
 	<h1 class="display page-title mb-4"><?= e($pageTitle) ?></h1>
+	<div class="d-flex gap-3 mb-4 form-actions"><?php // under the title; the button submits the form below by its id ?>
+		<button class="btn-site" type="submit" form="gallery-form"><?= $editing ? 'Save changes' : 'Add to gallery' ?></button>
+		<a class="btn-site btn-ghost" href="<?= $editing ? '/gallery/' . $a['id'] : '/gallery' ?>">Cancel</a>
+	</div>
 	<?php if ($errors): ?>
 		<div class="form-error mb-4"><?php foreach ($errors as $err): ?><div><?= e($err) ?></div><?php endforeach ?></div>
 	<?php endif ?>
-	<form method="post" enctype="multipart/form-data" class="form-card" data-gallery-form>
+	<form id="gallery-form" method="post" enctype="multipart/form-data" class="form-card" data-gallery-form>
 		<?= csrf_field() ?>
 		<div class="row g-4">
 			<div class="col-lg-7">
@@ -126,10 +130,6 @@ $pageTitle = $editing ? 'Edit ' . $a['title'] : 'Add to the gallery';
 					<?php endforeach ?>
 				</div>
 			</div>
-		</div>
-		<div class="d-flex gap-3 mt-4">
-			<button class="btn-site" type="submit"><?= $editing ? 'Save changes' : 'Add to gallery' ?></button>
-			<a class="btn-site btn-ghost" href="<?= $editing ? '/gallery/' . $a['id'] : '/gallery' ?>">Cancel</a>
 		</div>
 	</form>
 </section>

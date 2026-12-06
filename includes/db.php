@@ -434,6 +434,16 @@ function db_migrate(PDO $pdo): void
         // 28: a handler's name is now built from its first, middle and last name (the form has no
         // Name field), so a handler saved before then gets its whole name as its first name.
         "UPDATE handlers SET first_name = name WHERE first_name IS NULL OR trim(first_name) = '';",
+
+        // 29: a pet's sex (PET_SEXES), shown on its page and on stable member tiles.
+        'ALTER TABLE pets ADD COLUMN sex TEXT;',
+
+        // 30: abbreviations for breed names and pet species over SHORT_LABEL_MAX characters, shown
+        // on stable member tiles. American Royal Performance Horse starts out as ARPH; any other long
+        // breed is flagged at /admin/breeds until it gets one.
+        "ALTER TABLE breeds ADD COLUMN abbreviation TEXT;
+        ALTER TABLE pets ADD COLUMN species_abbr TEXT;
+        UPDATE breeds SET abbreviation = 'ARPH' WHERE slug = 'arph' AND length(name) > 16;",
     ];
 
     $version = (int) $pdo->query('PRAGMA user_version')->fetchColumn();

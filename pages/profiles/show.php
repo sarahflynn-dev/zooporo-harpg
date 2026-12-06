@@ -12,8 +12,9 @@ $p = $stmt->fetch() ?: not_found();
 $isOwner = can_add_horses() && current_user()['id'] === $p['user_id'];
 $pageTitle = $p['name'];
 
-// A stable lists its horses, handlers and pets together, as one grid of small thumbnails. The
-// tooltip shows a horse's show name, a handler's first name, or a pet's name.
+// A stable lists its horses, handlers and pets together, as one grid of small thumbnails, each
+// labeled with its breed and sex (horses), sex and species (pets) or role (handlers), one per line.
+// A breed or species over SHORT_LABEL_MAX characters shows its abbreviation; a role, its first word. The tooltip shows the name (a handler's first name).
 $members = [];
 if ($slug === 'stables') {
     foreach (['horses' => 'characters', 'handlers' => 'handlers', 'pets' => 'pets'] as $key => $table) {
@@ -22,11 +23,12 @@ if ($slug === 'stables') {
         foreach ($q->fetchAll() as $m) {
             $members[] = [
                 'kind' => rtrim($key, 's'), 'url' => "/$key/{$m['id']}", 'name' => $m['name'],
-                'tip' => match ($key) {
-                    'horses' => $m['show_name'] ?: $m['name'],
-                    'handlers' => $m['first_name'] ?: $m['name'],
-                    'pets' => $m['name'],
-                },
+                'tip' => $key === 'handlers' ? ($m['first_name'] ?: $m['name']) : $m['name'],
+                'label' => array_values(array_filter(match ($key) { // the lines of the tile's label
+                    'horses' => [breed_short_name($m['breed']), $m['sex']],
+                    'handlers' => [mb_strlen((string) $m['role']) > SHORT_LABEL_MAX ? strtok($m['role'], ' ') : $m['role']], // a long role: its first word
+                    'pets' => [PET_SEXES[$m['sex'] ?? ''] ?? null, short_label($m['species'], $m['species_abbr'] ?? '')],
+                }, fn($line) => (string) $line !== '')),
                 'breed' => $key === 'horses' ? $m['breed'] : '',
                 'thumb' => character_thumb_url($m), 'added' => $m['created_at'],
             ];
@@ -129,13 +131,15 @@ $links = isset($type['links']) ? load_links($p['id'], $type['links']) : [];
 				<div class="member-grid">
 					<?php foreach ($members as $m): ?>
 						<a class="member-tile" href="<?= e($m['url']) ?>" data-kind="<?= $m['kind'] ?>" data-breed="<?= e($m['breed']) ?>" data-name="<?= e(mb_strtolower($m['name'])) ?>" data-added="<?= e($m['added']) ?>"
-							data-bs-toggle="tooltip" data-bs-title="<?= e($m['tip']) ?>" aria-label="<?= e($m['name']) ?> (<?= $m['kind'] ?>)">
+							data-bs-toggle="tooltip" data-bs-custom-class="member-tip" data-bs-title="<?= e($m['tip']) ?>" aria-label="<?= e($m['name']) ?> (<?= $m['kind'] ?>)<?= $m['label'] ? ': ' . e(implode(', ', $m['label'])) : '' ?>">
 							<?php if ($m['thumb']): ?>
 								<img src="<?= e($m['thumb']) ?>" alt="" loading="lazy" referrerpolicy="no-referrer" />
 							<?php else: ?>
 								<span class="member-initial" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($m['name'], 0, 1))) ?></span>
 							<?php endif ?>
-							<span class="member-kind" aria-hidden="true"><?= ucfirst($m['kind']) ?></span>
+							<?php if ($m['label']): ?>
+								<span class="member-kind" aria-hidden="true"><?php foreach ($m['label'] as $line): ?><span><?= e($line) ?></span><?php endforeach ?></span>
+							<?php endif ?>
 						</a>
 					<?php endforeach ?>
 				</div>

@@ -5,6 +5,27 @@
 
 const SEXES = ['Stallion', 'Mare', 'Gelding', 'Colt', 'Filly'];
 
+// Short labels (stable member tiles): a breed name, pet species or handler role over this many
+// characters is shown shortened. Breeds and species that long must have an abbreviation (at most
+// this long too); a long role shows its first word.
+const SHORT_LABEL_MAX = 16;
+
+/** $full when it's at most SHORT_LABEL_MAX characters, else its abbreviation (or $full, when it has none). */
+function short_label(?string $full, ?string $abbr): string
+{
+    $full = (string) $full;
+    $abbr = trim((string) $abbr);
+    return mb_strlen($full) > SHORT_LABEL_MAX && $abbr !== '' ? $abbr : $full;
+}
+
+/** The error for a name that needs an abbreviation and has none, or one that's too long; null when it's fine. */
+function abbreviation_error(string $what, string $full, string $abbr): ?string
+{
+    if (mb_strlen($abbr) > SHORT_LABEL_MAX) return "The $what abbreviation can be at most " . SHORT_LABEL_MAX . ' characters.';
+    if (mb_strlen($full) > SHORT_LABEL_MAX && $abbr === '') return ucfirst($what) . ' names over ' . SHORT_LABEL_MAX . ' characters need an abbreviation.';
+    return null;
+}
+
 // The breeds and menus the site started with: migration 17 copies them into the database.
 // Don't edit these to change the site; use the admin pages.
 const BREED_SEED = [
@@ -52,6 +73,19 @@ function breeds(): array
 {
     static $breeds = null;
     return $breeds ??= db()->query('SELECT slug, name FROM breeds ORDER BY position, id')->fetchAll(PDO::FETCH_KEY_PAIR);
+}
+
+/** All breeds' abbreviations, slug => abbreviation ('' when it has none). */
+function breed_abbreviations(): array
+{
+    static $abbrs = null;
+    return $abbrs ??= db()->query("SELECT slug, COALESCE(abbreviation, '') FROM breeds")->fetchAll(PDO::FETCH_KEY_PAIR);
+}
+
+/** A breed's name, or its abbreviation when the name is over SHORT_LABEL_MAX characters. */
+function breed_short_name(?string $slug): string
+{
+    return short_label(breed_name($slug), breed_abbreviations()[$slug] ?? '');
 }
 
 /** A breed's name, or the slug itself if the breed is gone. */

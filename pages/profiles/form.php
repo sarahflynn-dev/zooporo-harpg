@@ -118,10 +118,14 @@ $pageTitle = $editing ? 'Edit ' . $p['name'] : ($type['new_title'] ?? 'New ' . u
 ?>
 <section class="page-section">
 	<h1 class="display page-title mb-4"><?= e($pageTitle) ?></h1>
+	<div class="d-flex gap-3 mb-4 form-actions"><?php // under the title; the button submits the form below by its id ?>
+		<button class="btn-site" type="submit" form="profile-form"><?= $editing ? 'Save changes' : 'Add ' . e($type['one']) ?></button>
+		<a class="btn-site btn-ghost" href="<?= $editing ? "/$slug/{$p['id']}" : "/$slug" ?>">Cancel</a>
+	</div>
 	<?php if ($errors): ?>
 		<div class="form-error mb-4"><?php foreach ($errors as $err): ?><div><?= e($err) ?></div><?php endforeach ?></div>
 	<?php endif ?>
-	<form method="post" enctype="multipart/form-data" class="form-card">
+	<form id="profile-form" method="post" enctype="multipart/form-data" class="form-card">
 		<?= csrf_field() ?>
 		<div class="row g-4">
 			<div class="col-lg-7">
@@ -183,7 +187,7 @@ $pageTitle = $editing ? 'Edit ' . $p['name'] : ($type['new_title'] ?? 'New ' . u
 							<?php else: ?>
 								<?php $required = $fromParts && $field === 'first_name'; ?>
 								<label class="caps form-label" for="<?= $field ?>"><?= e($def['label']) ?><?= $required ? ' *' : '' ?></label>
-								<input class="form-control" id="<?= $field ?>" name="<?= $field ?>" value="<?= e($p[$field] ?? '') ?>" maxlength="<?= $def['max'] ?>" placeholder="<?= e($def['placeholder'] ?? '') ?>"<?= $required ? ' required' : '' ?> />
+								<input class="form-control" id="<?= $field ?>" name="<?= $field ?>" value="<?= e($p[$field] ?? '') ?>" maxlength="<?= $def['max'] ?>" placeholder="<?= e($def['placeholder'] ?? '') ?>"<?= $required ? ' required' : '' ?><?= isset($def['abbr_of']) ? ' data-abbr-of="' . $def['abbr_of'] . '"' : '' ?> />
 							<?php endif ?>
 						</div>
 					<?php endforeach ?>
@@ -273,10 +277,6 @@ $pageTitle = $editing ? 'Edit ' . $p['name'] : ($type['new_title'] ?? 'New ' . u
 					<div class="form-text mt-1">Links are shown from their own site and take up no space here.</div>
 				</div>
 			</div>
-		</div>
-		<div class="d-flex gap-3 mt-4">
-			<button class="btn-site" type="submit"><?= $editing ? 'Save changes' : 'Add ' . e($type['one']) ?></button>
-			<a class="btn-site btn-ghost" href="<?= $editing ? "/$slug/{$p['id']}" : "/$slug" ?>">Cancel</a>
 		</div>
 	</form>
 </section>

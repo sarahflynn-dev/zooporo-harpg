@@ -11,6 +11,10 @@
 // fields with 'part' => 'name' are joined into one "Name" line. 'col' is the form column width.
 // A type with 'links' also has titled external links, like horses. With 'name_from_parts' the form has
 // no Name field: the record's name is its name parts joined, and the first of them is required.
+// A text field with 'abbr_of' => 'species' is that field's abbreviation: required when it's over
+// SHORT_LABEL_MAX characters, used on stable member tiles, and not shown on the profile page.
+
+const PET_SEXES = ['male' => 'Male', 'female' => 'Female'];
 
 const PET_SIZES = ['teacup' => 'Teacup', 'pygmy' => 'Pygmy', 'miniature' => 'Miniature', 'small' => 'Small', 'medium' => 'Medium', 'large' => 'Large', 'livestock' => 'Livestock'];
 
@@ -58,6 +62,9 @@ const PROFILE_TYPES = [
         'links' => 'pet',
         'fields' => [
             'species' => ['label' => 'Species', 'type' => 'text', 'max' => 80, 'placeholder' => 'e.g. Barn cat', 'col' => 6],
+            'species_abbr' => ['label' => 'Species abbreviation', 'type' => 'text', 'max' => SHORT_LABEL_MAX, 'abbr_of' => 'species', 'col' => 6,
+                'placeholder' => 'Needed if over ' . SHORT_LABEL_MAX . ' characters'],
+            'sex' => ['label' => 'Sex', 'type' => 'select', 'options' => PET_SEXES, 'col' => 6],
             'age' => ['label' => 'Age', 'type' => 'text', 'max' => 40, 'placeholder' => 'e.g. 3 years', 'col' => 6],
             'size' => ['label' => 'Size', 'type' => 'select', 'options' => PET_SIZES, 'col' => 6],
             'owner_id' => ['label' => 'Owner', 'type' => 'handler', 'col' => 6],
@@ -111,6 +118,12 @@ function parse_profile_fields(array $type, array $p, array $post, int $selfId): 
         } else {
             $p[$field] = trim((string) ($post[$field] ?? ''));
             if (mb_strlen($p[$field]) > $def['max']) $errors[] = "{$def['label']} can be at most {$def['max']} characters.";
+        }
+    }
+    foreach ($type['fields'] as $field => $def) {
+        if (isset($def['abbr_of'])) {
+            $error = abbreviation_error(strtolower($type['fields'][$def['abbr_of']]['label']), $p[$def['abbr_of']], $p[$field]);
+            if ($error) $errors[] = $error;
         }
     }
     return [$p, $errors];
@@ -177,6 +190,7 @@ function profile_facts(array $type, array $p): array
             if ($nameParts && !isset($facts['Name'])) $facts['Name'] = null; // keeps its place in the order
             continue;
         }
+        if (isset($def['abbr_of'])) continue; // only for stable member tiles
         if ($def['type'] === 'text' && $value !== '') {
             $facts[$def['label']] = e($value);
         } elseif ($def['type'] === 'select' && isset($def['options'][$value])) {

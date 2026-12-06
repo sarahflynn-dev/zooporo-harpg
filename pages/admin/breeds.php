@@ -2,15 +2,17 @@
 // Admin-only: the breeds horses can belong to. Add, rename, reorder (the order of the breed lists
 // on the horse form and the Horses filter) and delete them. A new breed is also added to the end of
 // the Breeds dropdown; arrange it at /admin/menus. A breed's slug (its URL, /breeds/<slug>) is
-// fixed once made, because horses store it. A breed with horses can't be deleted.
+// fixed once made, because horses store it. A breed with horses can't be deleted. A name over
+// SHORT_LABEL_MAX characters needs an abbreviation (shown on stable member tiles).
 require_admin();
 
 $errors = [];
 $newName = '';
 $newSlug = '';
+$newAbbr = '';
 
 $find = function (int $id): array {
-    $stmt = db()->prepare('SELECT b.id, b.slug, b.name, b.position, (SELECT COUNT(*) FROM characters c WHERE c.breed = b.slug) AS horses FROM breeds b WHERE b.id = ?');
+    $stmt = db()->prepare('SELECT b.id, b.slug, b.name, b.abbreviation, b.position, (SELECT COUNT(*) FROM characters c WHERE c.breed = b.slug) AS horses FROM breeds b WHERE b.id = ?');
     $stmt->execute([$id]);
     return $stmt->fetch() ?: not_found();
 };
@@ -21,14 +23,16 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'add':
             $newName = trim((string) ($_POST['name'] ?? ''));
             $newSlug = trim((string) ($_POST['slug'] ?? ''));
+            $newAbbr = trim((string) ($_POST['abbreviation'] ?? ''));
             $slug = breed_slug_from($newSlug !== '' ? $newSlug : $newName);
             if ($newName === '') $errors[] = 'Give the breed a name.';
             elseif (mb_strlen($newName) > 60) $errors[] = 'Breed names can be at most 60 characters.';
+            elseif ($error = abbreviation_error('breed', $newName, $newAbbr)) $errors[] = $error;
             if ($newName !== '' && isset(breeds()[$slug])) $errors[] = "There's already a breed at /breeds/$slug. Choose a different URL.";
             if (!$errors) {
                 $pdo = db();
                 $pdo->beginTransaction();
-                $pdo->prepare('INSERT INTO breeds (slug, name, position) VALUES (?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM breeds))')->execute([$slug, $newName]);
+                $pdo->prepare('INSERT INTO breeds (slug, name, abbreviation, position) VALUES (?, ?, ?, (SELECT COALESCE(MAX(position), -1) + 1 FROM breeds))')->execute([$slug, $newName, $newAbbr ?: null]);
                 $pdo->prepare("INSERT INTO nav_items (menu, position, kind, breed) VALUES ('breeds', (SELECT COALESCE(MAX(position), -1) + 1 FROM nav_items WHERE menu = 'breeds'), 'breed', ?)")->execute([$slug]);
                 $pdo->commit();
                 flash("$newName was added, and to the end of the Breeds menu.");
@@ -39,12 +43,21 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         case 'rename':
             $breed = $find((int) ($_POST['id'] ?? 0));
             $name = trim((string) ($_POST['name'] ?? ''));
+            $abbr = trim((string) ($_POST['abbreviation'] ?? ''));
             if ($name === '' || mb_strlen($name) > 60) {
                 $errors[] = 'Breed names need 1 to 60 characters.';
                 break;
             }
-            db()->prepare('UPDATE breeds SET name = ? WHERE id = ?')->execute([$name, $breed['id']]);
-            flash($name === $breed['name'] ? 'Nothing changed.' : "{$breed['name']} is now $name.");
+            if ($error = abbreviation_error('breed', $name, $abbr)) {
+                $errors[] = "{$breed['name']}: $error";
+                break;
+            }
+            db()->prepare('UPDATE breeds SET name = ?, abbreviation = ? WHERE id = ?')->execute([$name, $abbr ?: null, $breed['id']]);
+            flash(match (true) {
+                $name !== $breed['name'] => "{$breed['name']} is now $name.",
+                $abbr !== (string) $breed['abbreviation'] => "$name's abbreviation was saved.",
+                default => 'Nothing changed.',
+            });
             redirect('/admin/breeds');
 
         case 'up':
@@ -78,7 +91,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 }
 
-$rows = db()->query('SELECT b.id, b.slug, b.name, (SELECT COUNT(*) FROM characters c WHERE c.breed = b.slug) AS horses FROM breeds b ORDER BY b.position, b.id')->fetchAll();
+$rows = db()->query('SELECT b.id, b.slug, b.name, b.abbreviation, (SELECT COUNT(*) FROM characters c WHERE c.breed = b.slug) AS horses FROM breeds b ORDER BY b.position, b.id')->fetchAll();
 $hidden = fn(int $id, string $action): string => csrf_field() . '<input type="hidden" name="id" value="' . $id . '" /><input type="hidden" name="action" value="' . $action . '" />';
 $pageTitle = 'Breeds';
 ?>
@@ -95,7 +108,7 @@ $pageTitle = 'Breeds';
 	<div class="form-card mb-5">
 		<div class="table-responsive">
 			<table class="table admin-table align-middle breed-table mb-0">
-				<thead><tr><th>Order</th><th>Name</th><th>Page</th><th>Horses</th><th></th></tr></thead>
+				<thead><tr><th>Order</th><th>Name</th><th>Abbreviation</th><th><span class="visually-hidden">Save</span></th><th>Page</th><th>Horses</th><th></th></tr></thead>
 				<tbody>
 					<?php foreach ($rows as $i => $b): ?>
 						<tr>
@@ -104,12 +117,17 @@ $pageTitle = 'Breeds';
 								<form method="post" class="d-inline"><?= $hidden($b['id'], 'down') ?><button class="btn-site btn-sm btn-ghost order-btn" type="submit" <?= $i === count($rows) - 1 ? 'disabled' : '' ?> aria-label="Move <?= e($b['name']) ?> down">&darr;</button></form>
 							</td>
 							<td>
-								<form method="post" class="breed-rename">
+								<form method="post" class="breed-rename" id="breed-<?= (int) $b['id'] ?>">
 									<?= $hidden($b['id'], 'rename') ?>
-									<input class="form-control" name="name" value="<?= e($b['name']) ?>" maxlength="60" required aria-label="Name of <?= e($b['slug']) ?>" />
-									<button class="btn-site btn-sm btn-ghost" type="submit">Save</button>
+									<input class="form-control" id="breed-<?= (int) $b['id'] ?>-name" name="name" value="<?= e($b['name']) ?>" maxlength="60" required aria-label="Name of <?= e($b['slug']) ?>" />
 								</form>
 							</td>
+							<td>
+								<?php $needsAbbr = mb_strlen($b['name']) > SHORT_LABEL_MAX && trim((string) $b['abbreviation']) === ''; ?>
+								<input class="form-control breed-abbr<?= $needsAbbr ? ' is-invalid' : '' ?>" form="breed-<?= (int) $b['id'] ?>" name="abbreviation" value="<?= e($b['abbreviation'] ?? '') ?>" maxlength="<?= SHORT_LABEL_MAX ?>"
+									data-abbr-of="breed-<?= (int) $b['id'] ?>-name" aria-label="Abbreviation of <?= e($b['name']) ?>"<?= $needsAbbr ? ' required title="Needed: the name is over ' . SHORT_LABEL_MAX . ' characters"' : '' ?> />
+							</td>
+							<td><button class="btn-site btn-sm btn-ghost" type="submit" form="breed-<?= (int) $b['id'] ?>">Save</button></td>
 							<td><a href="/breeds/<?= e($b['slug']) ?>">/breeds/<?= e($b['slug']) ?></a></td>
 							<td><?= $b['horses'] ? '<a href="/horses?breed=' . e($b['slug']) . '">' . (int) $b['horses'] . '</a>' : '0' ?></td>
 							<td class="text-end">
@@ -131,16 +149,21 @@ $pageTitle = 'Breeds';
 		<?= csrf_field() ?>
 		<input type="hidden" name="action" value="add" />
 		<div class="row g-3">
-			<div class="col-md-7">
+			<div class="col-md-5">
 				<label class="caps form-label" for="breed-name">Name</label>
 				<input class="form-control" id="breed-name" name="name" value="<?= e($newName) ?>" maxlength="60" required placeholder="e.g. Lyca Mustang" />
 			</div>
-			<div class="col-md-5">
+			<div class="col-md-3">
+				<label class="caps form-label" for="breed-abbr">Abbreviation</label>
+				<input class="form-control" id="breed-abbr" name="abbreviation" value="<?= e($newAbbr) ?>" maxlength="<?= SHORT_LABEL_MAX ?>" data-abbr-of="breed-name" placeholder="Needed if over <?= SHORT_LABEL_MAX ?>" />
+			</div>
+			<div class="col-md-4">
 				<label class="caps form-label" for="breed-slug">Page URL</label>
 				<input class="form-control" id="breed-slug" name="slug" value="<?= e($newSlug) ?>" maxlength="40" placeholder="made from the name" />
 			</div>
 		</div>
-		<p class="form-text">The page will be at /breeds/<em>url</em>: lowercase letters, numbers and dashes. It can't be changed later, so leave it empty to make it from the name.</p>
+		<p class="form-text">The page will be at /breeds/<em>url</em>: lowercase letters, numbers and dashes. It can't be changed later, so leave it empty to make it from the name.
+			A name over <?= SHORT_LABEL_MAX ?> characters needs an abbreviation (at most <?= SHORT_LABEL_MAX ?>), which stable pages show in its place.</p>
 		<button class="btn-site mt-2" type="submit">Add breed</button>
 	</form>
 </section>

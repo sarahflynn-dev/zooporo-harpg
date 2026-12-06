@@ -132,10 +132,14 @@ $siteHorses = site_horses_for_lineage($editing ? (int) $c['id'] : 0); // lineage
 ?>
 <section class="page-section">
 	<h1 class="display page-title mb-4"><?= e($pageTitle) ?></h1>
+	<div class="d-flex gap-3 mb-4 form-actions"><?php // under the title; the button submits the form below by its id ?>
+		<button class="btn-site" type="submit" form="horse-form"><?= $editing ? 'Save changes' : 'Add horse' ?></button>
+		<a class="btn-site btn-ghost" href="<?= $editing ? '/horses/' . $c['id'] : '/horses' ?>">Cancel</a>
+	</div>
 	<?php if ($errors): ?>
 		<div class="form-error mb-4"><?php foreach ($errors as $err): ?><div><?= e($err) ?></div><?php endforeach ?></div>
 	<?php endif ?>
-	<form method="post" enctype="multipart/form-data" class="form-card">
+	<form id="horse-form" method="post" enctype="multipart/form-data" class="form-card">
 		<?= csrf_field() ?>
 		<div class="row g-4">
 			<div class="col-lg-7">
@@ -332,10 +336,6 @@ $siteHorses = site_horses_for_lineage($editing ? (int) $c['id'] : 0); // lineage
 					    'label' => 'Base artwork', 'remove_label' => 'Remove the base artwork'], $saved['base_image'], $saved['base_image_url']) ?>
 				</div>
 			</div>
-		</div>
-		<div class="d-flex gap-3 mt-4">
-			<button class="btn-site" type="submit"><?= $editing ? 'Save changes' : 'Add horse' ?></button>
-			<a class="btn-site btn-ghost" href="<?= $editing ? '/horses/' . $c['id'] : '/horses' ?>">Cancel</a>
 		</div>
 	</form>
 </section>

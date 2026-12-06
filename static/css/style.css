@@ -681,8 +681,13 @@ footer a:hover { color: var(--gold) }
 .member-tile:hover, .member-tile:focus-visible { transform: translateY(-3px); box-shadow: 0 12px 20px -10px rgba(35, 38, 27, .5) }
 .member-tile img { width: 100%; height: 100%; object-fit: cover; display: block }
 .member-initial { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif, inherit); font-size: 2rem; color: var(--gold) }
-.member-kind { position: absolute; left: .35rem; bottom: .35rem; padding: .05rem .4rem; border-radius: 999px; background: rgba(35, 38, 27, .7); color: #f3efe4;
-    font-family: var(--sans); font-size: .55rem; letter-spacing: .1em; text-transform: uppercase }
+.member-kind { position: absolute; left: .35rem; bottom: .35rem; max-width: calc(100% - .7rem); display: flex; flex-direction: column; align-items: flex-start; /* the pills touch, one on top of the other */
+    color: #f3efe4; font-family: var(--sans); font-size: .55rem; line-height: 1; letter-spacing: .08em; text-transform: uppercase }
+/* Each line its own pill, one above the other; a long one ends in "…". The space around the capitals is
+   the same on all four sides: line-height 1 adds about 1px above and below them in Jost, and the right
+   padding is shortened by the letter-spacing that follows the last letter. */
+.member-kind > span { display: block; max-width: 100%; padding: .25rem calc(.3125rem - .08em) .25rem .3125rem; border-radius: 999px; background: rgba(35, 38, 27, .72);
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 @media (max-width: 575.98px) { .member-filters { width: 100% } .member-filters .form-select { flex: 1; min-width: 0 } }
 
 /* The banner cropper on the stable form (static/js/banner-crop.js) */
@@ -939,6 +944,8 @@ a.fig-label:hover { transform: rotate(-2deg) translateY(-3px); box-shadow: 0 12p
 .foal-sex { font-size: .62rem; letter-spacing: .14em; color: var(--ink-soft); white-space: nowrap }
 .tooltip { --bs-tooltip-bg: var(--moss); --bs-tooltip-color: var(--paper); --bs-tooltip-max-width: 20rem; --bs-tooltip-opacity: 1 }
 .tooltip-inner { text-align: left; padding: .55rem .75rem; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .8rem; line-height: 1.6 }
+/* Stable member tiles: the name in the serif (data-bs-custom-class="member-tip"). */
+.member-tip .tooltip-inner { font-family: var(--serif); font-size: 1.05rem; line-height: 1.25; padding: .35rem .7rem; text-align: center }
 .tooltip .tip-label { font-family: var(--sans); font-size: .58rem; letter-spacing: .14em; text-transform: uppercase; opacity: .7; margin-right: .4rem }
 
 /* Horse form: the Lineage and Foals sections */
@@ -969,6 +976,7 @@ a.fig-label:hover { transform: rotate(-2deg) translateY(-3px); box-shadow: 0 12p
 
 /* Admin: Breeds table and the Menus editor */
 .breed-rename { display: flex; gap: .5rem; align-items: center; min-width: 16rem }
+.breed-abbr { min-width: 8rem }
 .breed-table .order-btn { padding: .3rem .6rem }
 .breed-table .order-btn:disabled { opacity: .3 }
 .menu-rows { list-style: none; padding: 0; margin: 0; display: grid; gap: .45rem }

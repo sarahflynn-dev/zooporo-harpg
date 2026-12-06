@@ -31,15 +31,15 @@ $body = $saved ?: $info['default'];
 	</div>
 
 	<?php if ($editing): ?>
+		<div class="d-flex gap-3 mb-4 form-actions">
+			<button class="btn-site" type="submit" form="page-edit">Save page</button>
+			<a class="btn-site btn-ghost" href="/<?= $slug ?>">Cancel</a>
+		</div>
 		<form method="post" class="form-card" id="page-edit">
 			<?= csrf_field() ?>
 			<?php if (!$saved): ?><p class="form-text mt-0">This is the starter text. Change anything, then save.</p><?php endif ?>
 			<?php $editorName = 'body'; $editorLabel = $info['title'] . ' page'; $editorValue = $body; require __DIR__ . '/_rich_editor.php'; ?>
 			<p class="form-text">Save with it empty to go back to the starter text.</p>
-			<div class="d-flex gap-3 mt-3">
-				<button class="btn-site" type="submit">Save page</button>
-				<a class="btn-site btn-ghost" href="/<?= $slug ?>">Cancel</a>
-			</div>
 		</form>
 		<script src="<?= asset('/static/js/rich-editor.js') ?>" defer></script>
 	<?php else: ?>
