@@ -448,18 +448,16 @@ footer a:hover { color: var(--gold) }
     letter-spacing: .16em;
     text-transform: uppercase;
     text-decoration: none;
-    padding: .8rem 1.5rem;
+    padding: .5rem 1.1rem;
     background: var(--olive);
     color: var(--paper);
     border: 1px solid var(--olive);
-    border-radius: 0;
+    border-radius: 999px; /* rounded, every button */
 }
 
 .btn-site:hover { background: var(--moss); border-color: var(--moss); color: var(--paper) }
 .btn-ghost { background: transparent; color: var(--ink) }
 .btn-ghost:hover { background: var(--paper-2); color: var(--ink); border-color: var(--olive) }
-/* Save / Cancel on edit pages, under the title and under the form: smaller and rounded */
-.form-actions .btn-site { padding: .5rem 1.1rem; border-radius: 999px }
 .btn-danger-site { background: transparent; color: #7A2E1E; border-color: #7A2E1E }
 .btn-danger-site:hover { background: #7A2E1E; border-color: #7A2E1E }
 
@@ -617,7 +615,7 @@ footer a:hover { color: var(--gold) }
 .member-heading { border-top: 1px solid var(--line-dark); padding-top: 1.5rem }
 
 /* Full main artwork on a horse page: no frame or crop, as wide as its column. */
-.profile-artwork { display: block; max-width: 100%; height: auto }
+.profile-artwork { display: block; max-width: 100%; height: auto; border-radius: 14px } /* the main picture on horse, handler, pet and gallery pages */
 
 /* Profile pages: the details under the name sit in a bordered card */
 /* The stables list: wide cards with the stable's banner behind "Name • Specialty" */
@@ -648,7 +646,8 @@ footer a:hover { color: var(--gold) }
 .stable-banner.is-cropped { position: relative; aspect-ratio: 3 / 1 }
 .stable-banner.is-cropped img { position: absolute; top: 0; max-width: none; height: auto; aspect-ratio: auto; object-fit: fill }
 .stable-title { margin-bottom: 2.4rem }
-.stable-frame { max-width: 27rem; border-radius: 18px; overflow: hidden; box-shadow: 0 14px 34px -12px rgba(35, 38, 27, .45); border: 1px solid var(--line-dark); background: var(--paper-2) }
+.stable-frame { max-width: 27rem; border-radius: 18px; overflow: hidden; border: 1px solid var(--line-dark); background: var(--paper-2) }
+.stable-frame .profile-artwork { border-radius: 0 } /* the frame rounds it */
 /* The frame, caption, image strip and links are centered in their column. */
 .stable-art-col .stable-frame { margin-inline: auto }
 .stable-art-col .image-caption { text-align: center }
