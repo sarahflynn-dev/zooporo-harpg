@@ -72,7 +72,7 @@ function featured_hero(): ?array
             return [
                 'url' => '/gallery/' . $a['id'],
                 'image' => artwork_card_image($a),
-                'external' => !$a['image'] && $a['image_url'],
+                'external' => !$a['thumb'] && !$a['image'] && $a['image_url'],
                 'name' => $first['name'] ?? null,
                 'caption' => $a['title'],
                 'horse' => $horse,
@@ -81,18 +81,18 @@ function featured_hero(): ?array
         $type = 'random'; // the chosen piece was deleted
     }
 
-    $sql = 'SELECT id, name, show_name, image, thumb, horse_id, sex FROM characters';
+    $sql = 'SELECT id, name, show_name, image, thumb, image_url, horse_id, sex FROM characters';
     if ($type === 'horses') {
         $stmt = db()->prepare("$sql WHERE id = ?");
         $stmt->execute([$id]);
         $h = $stmt->fetch();
     }
-    $h = ($h ?? null) ?: db()->query("$sql WHERE image IS NOT NULL ORDER BY RANDOM() LIMIT 1")->fetch();
+    $h = ($h ?? null) ?: db()->query("$sql WHERE COALESCE(thumb, image, image_url) IS NOT NULL ORDER BY RANDOM() LIMIT 1")->fetch();
     if (!$h) return null;
     return [
         'url' => '/horses/' . $h['id'],
         'image' => character_thumb_url($h),
-        'external' => false,
+        'external' => !$h['thumb'] && !$h['image'] && $h['image_url'],
         'name' => $h['name'],
         'caption' => $h['show_name'],
         'horse' => ['id' => $h['id'], 'horse_id' => $h['horse_id'], 'sex' => $h['sex']],

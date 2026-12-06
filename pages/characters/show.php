@@ -36,18 +36,23 @@ $foals = load_foals($c['id']);
 		<?php endif ?>
 		<?php // As tall as the info column: the Official Base toggle at the top right, the art centered, the links at the bottom. ?>
 		<div class="col-lg-7 profile-art-col">
-			<?php if ($c['image'] && $c['base_image']): ?>
+			<?php
+			// Each picture is an upload here or a link to another site (shown from there).
+			$mainArt = picture_src($c['image'], $c['image_url']);
+			$baseArt = picture_src($c['base_image'], $c['base_image_url']);
+			?>
+			<?php if ($mainArt && $baseArt): ?>
 				<?php // The full main artwork, uncropped (the thumbnail is only for cards), and a toggle to the base artwork. ?>
 				<figure class="art-switch art-stage" data-art-switch>
-					<img class="profile-artwork" src="<?= e(character_image_url($c['image'])) ?>" alt="<?= e($c['name']) ?>" data-art="main" />
-					<img class="profile-artwork" src="<?= e(character_image_url($c['base_image'])) ?>" alt="<?= e($c['name']) ?>: base artwork" data-art="base" loading="lazy" hidden />
+					<img class="profile-artwork" src="<?= e($mainArt) ?>" alt="<?= e($c['name']) ?>" data-art="main" referrerpolicy="no-referrer" />
+					<img class="profile-artwork" src="<?= e($baseArt) ?>" alt="<?= e($c['name']) ?>: base artwork" data-art="base" loading="lazy" referrerpolicy="no-referrer" hidden />
 					<button class="art-toggle caps" type="button" aria-pressed="false" data-art-toggle>
 						Official Base
 					</button>
 				</figure>
-			<?php elseif ($c['image'] || $c['base_image']): ?>
+			<?php elseif ($mainArt || $baseArt): ?>
 				<div class="art-stage">
-					<img class="profile-artwork" src="<?= e(character_image_url($c['image'] ?? $c['base_image'])) ?>" alt="<?= e($c['name']) ?>" />
+					<img class="profile-artwork" src="<?= e($mainArt ?? $baseArt) ?>" alt="<?= e($c['name']) ?>" referrerpolicy="no-referrer" />
 				</div>
 			<?php else: ?>
 				<div class="art-stage">

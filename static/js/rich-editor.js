@@ -161,32 +161,4 @@
         });
         update();
     }
-
-    // Image source: upload a file, or link to one.
-    const form = document.querySelector('[data-image-mode-form]');
-    if (form) {
-        const panels = form.querySelectorAll('[data-mode-panel]');
-        const showMode = () => {
-            const mode = form.querySelector('input[name="image_mode"]:checked')?.value || 'upload';
-            panels.forEach((p) => { p.hidden = p.dataset.modePanel !== mode; });
-        };
-        form.querySelectorAll('input[name="image_mode"]').forEach((r) => r.addEventListener('change', showMode));
-        showMode();
-
-        const urlInput = form.querySelector('#image_url');
-        const preview = form.querySelector('.link-preview');
-        const previewImg = preview?.querySelector('img');
-        const showPreview = () => {
-            const url = urlInput.value.trim();
-            if (!/^https?:\/\/\S+$/i.test(url)) { preview.hidden = true; return; }
-            previewImg.onload = () => { preview.hidden = false; preview.classList.remove('is-broken'); };
-            previewImg.onerror = () => { preview.hidden = false; preview.classList.add('is-broken'); };
-            previewImg.src = url;
-        };
-        if (urlInput && preview) {
-            urlInput.addEventListener('change', showPreview);
-            urlInput.addEventListener('input', () => { clearTimeout(urlInput._t); urlInput._t = setTimeout(showPreview, 500); });
-            showPreview();
-        }
-    }
 })();

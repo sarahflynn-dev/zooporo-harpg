@@ -36,9 +36,9 @@ foreach ($type['fields'] as $field => $def) {
 	<a class="link-arrow plain caps mb-4 d-inline-flex back-link" href="/<?= $slug ?>">All <?= e(strtolower($type['title'])) ?></a>
 	<div class="row g-5">
 		<div class="col-lg-7">
-			<?php if ($p['image']): ?>
-				<?php // The full main artwork, uncropped; the thumbnail is only for cards. ?>
-				<img class="profile-artwork" src="<?= e(character_image_url($p['image'])) ?>" alt="<?= e($p['name']) ?>" />
+			<?php if ($art = picture_src($p['image'], $p['image_url'])): ?>
+				<?php // The full main artwork (uploaded or linked), uncropped; the thumbnail is only for cards. ?>
+				<img class="profile-artwork" src="<?= e($art) ?>" alt="<?= e($p['name']) ?>" referrerpolicy="no-referrer" />
 			<?php else: ?>
 				<div class="arch-outline">
 					<div class="arch character-portrait"><div class="no-image" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></div></div>

@@ -4,14 +4,13 @@
 $user = require_approved();
 $editing = isset($params[0]);
 
-$a = ['title' => '', 'image' => null, 'thumb' => null, 'thumb_source' => null, 'thumb_crop' => null, 'image_url' => null, 'literature' => null];
+$a = ['title' => '', 'image' => null, 'thumb' => null, 'thumb_source' => null, 'thumb_source_url' => null, 'thumb_crop' => null, 'image_url' => null, 'literature' => null];
 if ($editing) {
     $stmt = db()->prepare('SELECT * FROM artworks WHERE id = ? AND user_id = ?');
     $stmt->execute([$params[0], $user['id']]);
     $a = $stmt->fetch() ?: not_found();
 }
 $saved = $a; // the row as stored, for cleaning up replaced files
-$mode = $a['image_url'] ? 'link' : 'upload';
 $subjectOptions = subject_options();
 $links = $editing ? load_links($a['id'], 'artwork') : [];
 $subjects = $editing ? load_subjects($a['id']) : array_fill_keys(array_keys(SUBJECT_TYPES), []);
@@ -23,38 +22,30 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if ($a['title'] === '') $errors[] = 'Give the piece a title.';
     if (mb_strlen($a['title']) > 150) $errors[] = 'The title can be at most 150 characters.';
     $a['literature'] = sanitize_literature((string) ($_POST['literature'] ?? ''));
-    $mode = ($_POST['image_mode'] ?? '') === 'link' ? 'link' : 'upload';
     [$links, $linkErrors] = parse_link_rows($_POST['links'] ?? []);
     array_push($errors, ...$linkErrors);
     [$subjects, $subjectErrors] = parse_subject_rows($_POST['subjects'] ?? [], $subjectOptions);
     array_push($errors, ...$subjectErrors);
 
-    // A link replaces any uploaded image (and the other way round).
-    $img = ['image' => null, 'thumb' => null, 'thumb_source' => null, 'thumb_crop' => null];
-    $a['image_url'] = null;
-    if ($mode === 'link') {
-        $typed = trim((string) ($_POST['image_url'] ?? ''));
-        if ($typed !== '') {
-            [$a['image_url'], $urlError] = parse_image_url($typed);
-            if ($urlError) $errors[] = $urlError;
-        }
-    } elseif (!$errors) {
+    // The image is uploaded or linked; either way its thumbnail is a file here.
+    $img = null;
+    if (!$errors) {
         [$img, $imageErrors] = process_image_fields($saved);
         array_push($errors, ...$imageErrors);
     }
-
-    if (!$errors && !$img['image'] && !$a['image_url'] && !$a['literature']) {
+    if (!$errors && !$img['image'] && !$img['image_url'] && !$a['literature']) {
         $errors[] = 'Add an image (upload or link), some literature, or both.';
+        discard_new_image_files($saved, $img);
     }
 
     if (!$errors) {
-        $values = [$a['title'], $img['image'], $img['thumb'], $img['thumb_source'], $img['thumb_crop'], $a['image_url'], $a['literature']];
+        $values = [$a['title'], $img['image'], $img['thumb'], $img['thumb_source'], $img['thumb_source_url'], $img['thumb_crop'], $img['image_url'], $a['literature']];
         if ($editing) {
-            db()->prepare('UPDATE artworks SET title = ?, image = ?, thumb = ?, thumb_source = ?, thumb_crop = ?, image_url = ?, literature = ?,
+            db()->prepare('UPDATE artworks SET title = ?, image = ?, thumb = ?, thumb_source = ?, thumb_source_url = ?, thumb_crop = ?, image_url = ?, literature = ?,
                 updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?')->execute([...$values, $a['id'], $user['id']]);
             $id = $a['id'];
         } else {
-            db()->prepare('INSERT INTO artworks (title, image, thumb, thumb_source, thumb_crop, image_url, literature, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?)')
+            db()->prepare('INSERT INTO artworks (title, image, thumb, thumb_source, thumb_source_url, thumb_crop, image_url, literature, user_id) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)')
                 ->execute([...$values, $user['id']]);
             $id = (int) db()->lastInsertId();
         }
@@ -74,7 +65,7 @@ $pageTitle = $editing ? 'Edit ' . $a['title'] : 'Add to the gallery';
 	<?php if ($errors): ?>
 		<div class="form-error mb-4"><?php foreach ($errors as $err): ?><div><?= e($err) ?></div><?php endforeach ?></div>
 	<?php endif ?>
-	<form method="post" enctype="multipart/form-data" class="form-card" data-gallery-form data-image-mode-form>
+	<form method="post" enctype="multipart/form-data" class="form-card" data-gallery-form>
 		<?= csrf_field() ?>
 		<div class="row g-4">
 			<div class="col-lg-7">
@@ -100,21 +91,7 @@ $pageTitle = $editing ? 'Edit ' . $a['title'] : 'Add to the gallery';
 			</div>
 
 			<div class="col-lg-5">
-				<div class="caps form-label">Image</div>
-				<div class="image-mode mb-3" role="radiogroup" aria-label="Image source">
-					<label><input type="radio" name="image_mode" value="upload" <?= $mode === 'upload' ? 'checked' : '' ?> /> Upload a file</label>
-					<label><input type="radio" name="image_mode" value="link" <?= $mode === 'link' ? 'checked' : '' ?> /> Link to an image</label>
-				</div>
-				<div data-mode-panel="upload" <?= $mode === 'upload' ? '' : 'hidden' ?>>
-					<?php require __DIR__ . '/../_image_fields.php'; ?>
-				</div>
-				<div data-mode-panel="link" <?= $mode === 'link' ? '' : 'hidden' ?>>
-					<label class="caps form-label" for="image_url">Image link</label>
-					<input class="form-control" id="image_url" name="image_url" value="<?= e($a['image_url'] ?? '') ?>" maxlength="<?= IMAGE_URL_MAX ?>" placeholder="https://…/picture.png" inputmode="url" />
-					<div class="form-text">A direct link to the picture file. It's shown from that site, so if it's taken down there it disappears here too. Leave empty for literature only.</div>
-					<div class="link-preview mt-3" hidden><img alt="Preview of the linked image" referrerpolicy="no-referrer" /></div>
-					<?php if ($saved['image']): ?><div class="form-text mt-2">Saving with a link removes the uploaded image.</div><?php endif ?>
-				</div>
+				<?php $imageHelp = 'Leave it empty for literature only.'; require __DIR__ . '/../_image_fields.php'; ?>
 
 				<div class="featuring mt-5">
 					<div class="caps form-label">Featuring</div>

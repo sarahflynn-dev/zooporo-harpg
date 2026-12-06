@@ -21,7 +21,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 $editing = $isAdmin && isset($_GET['edit']);
 $description = setting($settingKey);
 
-$stmt = db()->prepare('SELECT id, name, show_name, breed, sex, image, thumb FROM characters WHERE breed = ? ORDER BY name COLLATE NOCASE');
+$stmt = db()->prepare('SELECT id, name, show_name, breed, sex, image, thumb, image_url FROM characters WHERE breed = ? ORDER BY name COLLATE NOCASE');
 $stmt->execute([$slug]);
 $characters = $stmt->fetchAll();
 ?>

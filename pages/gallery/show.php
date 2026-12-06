@@ -6,7 +6,7 @@ $isOwner = can_add_horses() && current_user()['id'] === $a['user_id'];
 $pageTitle = $a['title'];
 $featured = featured_subjects($a['id']);
 $links = load_links($a['id'], 'artwork');
-$imageUrl = $a['image'] ? character_image_url($a['image']) : $a['image_url'];
+$imageUrl = picture_src($a['image'], $a['image_url']);
 ?>
 <section class="page-section artwork-page">
 	<a class="link-arrow plain caps mb-4 d-inline-flex back-link" href="/gallery">Gallery</a>
@@ -27,7 +27,7 @@ $imageUrl = $a['image'] ? character_image_url($a['image']) : $a['image_url'];
 
 	<?php if ($imageUrl): ?>
 		<figure class="artwork-figure mb-5">
-			<img class="profile-artwork" src="<?= e($imageUrl) ?>" alt="<?= e($a['title']) ?>"<?= $a['image'] ? '' : ' referrerpolicy="no-referrer"' ?> />
+			<img class="profile-artwork" src="<?= e($imageUrl) ?>" alt="<?= e($a['title']) ?>" referrerpolicy="no-referrer" />
 		</figure>
 	<?php endif ?>
 

@@ -6,7 +6,7 @@ $type = PROFILE_TYPES[$slug];
 $t = $type['table'];
 $editing = isset($params[1]);
 
-$p = ['name' => '', 'stable_id' => null, 'image' => null, 'thumb' => null, 'thumb_source' => null, 'thumb_crop' => null]
+$p = ['name' => '', 'stable_id' => null, 'image' => null, 'image_url' => null, 'thumb' => null, 'thumb_source' => null, 'thumb_source_url' => null, 'thumb_crop' => null]
     + array_fill_keys(array_keys($type['fields']), '');
 if ($editing) {
     $stmt = db()->prepare("SELECT * FROM $t WHERE id = ? AND user_id = ?");

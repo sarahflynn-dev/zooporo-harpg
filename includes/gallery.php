@@ -97,10 +97,10 @@ function parse_image_url(string $url): array
     return [$url, null];
 }
 
-/** The picture shown on cards: the cropped thumbnail, else the linked image, else null (text only). */
+/** The picture shown on cards: the cropped thumbnail, else the full image (uploaded or linked), else null (text only). */
 function artwork_card_image(array $a): ?string
 {
-    return $a['image'] ? character_thumb_url($a) : ($a['image_url'] ?: null);
+    return character_thumb_url($a);
 }
 
 /** Card subtitle: what the piece contains. */
@@ -118,13 +118,12 @@ function artwork_kind(array $a): string
 function artwork_card(array $a, string $class = 'col-6 col-md-4 col-lg-3', bool $showcase = false, ?string $subtitle = null): void
 {
     $img = artwork_card_image($a);
-    $external = !$a['image'] && $img;
     ?>
 	<div class="<?= $class ?>">
 		<a class="<?= $showcase ? 'showcase-card' : 'character-card' ?> artwork-card" href="/gallery/<?= (int) $a['id'] ?>">
 			<div class="arch">
 				<?php if ($img): ?>
-					<img src="<?= e($img) ?>" alt="<?= e($a['title']) ?>" loading="lazy"<?= $external ? ' referrerpolicy="no-referrer"' : '' ?> />
+					<img src="<?= e($img) ?>" alt="<?= e($a['title']) ?>" loading="lazy" referrerpolicy="no-referrer" />
 				<?php else: ?>
 					<div class="arch-text"><span class="arch-mark" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></span><span><?= e($a['title']) ?></span></div>
 				<?php endif ?>

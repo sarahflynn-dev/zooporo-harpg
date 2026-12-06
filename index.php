@@ -28,6 +28,7 @@ require __DIR__ . '/includes/helpers.php';
 require __DIR__ . '/includes/db.php';
 require __DIR__ . '/includes/auth.php';
 require __DIR__ . '/includes/uploads.php';
+require __DIR__ . '/includes/remote_images.php';
 require __DIR__ . '/includes/accounts.php';
 require __DIR__ . '/includes/discord.php';
 require __DIR__ . '/includes/invites.php';

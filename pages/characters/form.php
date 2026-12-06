@@ -6,7 +6,8 @@ $editing = isset($params[0]);
 
 $c = ['name' => '', 'horse_id' => '', 'show_name' => '', 'stable_id' => null, 'breed' => '', 'sex' => '', 'height' => '', 'age' => '', 'coat' => '', 'genotype' => '',
       'personality' => '', 'other_info' => '', 'story' => '',
-      'prestige' => null, 'prestige_min' => null, 'prestige_max' => null, 'prestige_label' => null, 'prestige_position' => null, 'prestige_rank' => null, 'image' => null, 'thumb' => null, 'thumb_source' => null, 'thumb_crop' => null, 'base_image' => null];
+      'prestige' => null, 'prestige_min' => null, 'prestige_max' => null, 'prestige_label' => null, 'prestige_position' => null, 'prestige_rank' => null, 'image' => null, 'thumb' => null, 'thumb_source' => null, 'thumb_crop' => null, 'base_image' => null,
+      'image_url' => null, 'thumb_source_url' => null, 'base_image_url' => null];
 if ($editing) {
     $stmt = db()->prepare('SELECT * FROM characters WHERE id = ? AND user_id = ?');
     $stmt->execute([$params[0], $user['id']]);
@@ -75,11 +76,13 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     if (!isset(breeds()[$c['breed']])) $errors[] = 'Choose a breed.';
     if ($c['sex'] !== '' && !in_array($c['sex'], SEXES, true)) $errors[] = 'Choose a valid sex.';
 
-    // Base artwork: its own upload, shown by the toggle on the horse's page (not part of the gallery).
-    $newBase = null;
+    // Base artwork: its own picture (uploaded or linked), shown by the toggle on the horse's page
+    // (not part of the gallery, and with no thumbnail).
+    $base = null;
     if (!$errors) {
         try {
-            $newBase = save_character_image($_FILES['base_image'] ?? [], 'The base artwork');
+            $base = read_picture(['mode' => 'base_mode', 'file' => 'base_image', 'url' => 'base_image_url', 'remove' => 'remove_base_image'],
+                $saved['base_image'], $saved['base_image_url'], 'The base artwork');
         } catch (RuntimeException $ex) {
             $errors[] = $ex->getMessage();
         }
@@ -90,16 +93,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         [$img, $imageErrors] = process_image_fields($saved);
         array_push($errors, ...$imageErrors);
     }
-    if ($errors && $newBase) {
-        delete_character_image($newBase); // the form is shown again, so the upload isn't kept
-        $newBase = null;
+    if ($errors && $base && $base['new']) {
+        delete_character_image($base['file']); // the form is shown again, so the upload isn't kept
     }
-    $baseImage = $newBase ?? (!empty($_POST['remove_base_image']) ? null : $saved['base_image']);
 
     if (!$errors) {
         $values = [$c['name'], $c['horse_id'] ?: null, $c['show_name'] ?: null, $c['stable_id'], $c['breed'], $c['sex'] ?: null, $c['height'] ?: null, $c['age'] ?: null, $c['coat'] ?: null,
                    $c['genotype'] ?: null, $c['personality'] ?: null, $c['story'] ?: null,
-                   $img['image'], $img['thumb'], $img['thumb_source'], $img['thumb_crop'], $baseImage];
+                   $img['image'], $img['thumb'], $img['thumb_source'], $img['thumb_crop'], $base['file']];
         if ($editing) {
             db()->prepare('UPDATE characters SET name = ?, horse_id = ?, show_name = ?, stable_id = ?, breed = ?, sex = ?, height = ?, age = ?, coat = ?, genotype = ?, personality = ?, story = ?,
                 image = ?, thumb = ?, thumb_source = ?, thumb_crop = ?, base_image = ?, updated_at = CURRENT_TIMESTAMP WHERE id = ? AND user_id = ?')
@@ -111,14 +112,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                 ->execute([...$values, $user['id']]);
             $id = (int) db()->lastInsertId();
         }
-        db()->prepare('UPDATE characters SET prestige = ?, prestige_min = ?, prestige_max = ?, prestige_label = ?, prestige_position = ?, prestige_rank = ?, other_info = ? WHERE id = ?')
-            ->execute([...array_values($prestige), $c['other_info'] ?: null, $id]);
+        db()->prepare('UPDATE characters SET prestige = ?, prestige_min = ?, prestige_max = ?, prestige_label = ?, prestige_position = ?, prestige_rank = ?, other_info = ?,
+            image_url = ?, thumb_source_url = ?, base_image_url = ? WHERE id = ?')
+            ->execute([...array_values($prestige), $c['other_info'] ?: null, $img['image_url'], $img['thumb_source_url'], $base['url'], $id]);
         save_links($id, $links);
         save_lineage($id, $lineage);
         save_foals($id, $foals);
         audit($user, $editing ? 'edited' : 'added', 'horses', $id, $c['name']);
         cleanup_image_files($saved, $img);
-        if ($saved['base_image'] !== $baseImage) delete_character_image($saved['base_image']);
+        if ($saved['base_image'] !== $base['file']) delete_character_image($saved['base_image']);
 
         flash($c['name'] . ($editing ? ' was updated.' : ' was added.'));
         redirect('/horses/' . $id);
@@ -319,18 +321,15 @@ $siteHorses = site_horses_for_lineage($editing ? (int) $c['id'] : 0); // lineage
 				<?php require __DIR__ . '/../_image_fields.php'; ?>
 
 				<div class="base-art-field mt-4">
-					<label class="caps form-label" for="base_image">Base artwork</label>
-					<input class="form-control" type="file" id="base_image" name="base_image" accept="image/jpeg,image/png,image/webp,image/gif" />
-					<div class="form-text">Optional. The base the art was made from; a toggle on the horse's page switches to it. It isn't added to the gallery.<?= $saved['base_image'] ? ' Choosing a file replaces the current one.' : '' ?></div>
-					<?php if ($saved['base_image']): ?>
-						<div class="base-art-current mt-2">
-							<img src="<?= e(character_image_url($saved['base_image'])) ?>" alt="Current base artwork" />
-							<div class="form-check">
-								<input class="form-check-input" type="checkbox" id="remove_base_image" name="remove_base_image" value="1" />
-								<label class="form-check-label" for="remove_base_image">Remove the base artwork</label>
-							</div>
+					<div class="caps form-label">Base artwork</div>
+					<div class="form-text mt-0 mb-2">Optional. The base the art was made from; a toggle on the horse's page switches to it. It isn't added to the gallery.</div>
+					<?php if ($currentBase = picture_src($saved['base_image'], $saved['base_image_url'])): ?>
+						<div class="base-art-current mb-2">
+							<img src="<?= e($currentBase) ?>" alt="Current base artwork" referrerpolicy="no-referrer" />
 						</div>
 					<?php endif ?>
+					<?= picture_input(['mode' => 'base_mode', 'file' => 'base_image', 'url' => 'base_image_url', 'remove' => 'remove_base_image',
+					    'label' => 'Base artwork', 'remove_label' => 'Remove the base artwork'], $saved['base_image'], $saved['base_image_url']) ?>
 				</div>
 			</div>
 		</div>

@@ -2,7 +2,7 @@
 // Admin-only: choose the horse or gallery piece shown in the arch on the home page (featured_hero()).
 require_admin();
 
-$horses = db()->query('SELECT id, name, horse_id, image FROM characters ORDER BY name COLLATE NOCASE')->fetchAll();
+$horses = db()->query('SELECT id, name, horse_id, image, image_url FROM characters ORDER BY name COLLATE NOCASE')->fetchAll();
 $pieces = db()->query('SELECT id, title FROM artworks ORDER BY title COLLATE NOCASE')->fetchAll();
 $choices = ['random' => true];
 foreach ($horses as $h) $choices['horses:' . $h['id']] = true;
@@ -39,7 +39,7 @@ $pageTitle = 'Featured';
 					<?php if ($horses): ?>
 						<optgroup label="Horses">
 							<?php foreach ($horses as $h): ?>
-								<option value="horses:<?= $h['id'] ?>" <?= $selected === 'horses:' . $h['id'] ? 'selected' : '' ?>><?= e($h['name'] . ($h['horse_id'] ? " ({$h['horse_id']})" : '') . ($h['image'] ? '' : ' (no image)')) ?></option>
+								<option value="horses:<?= $h['id'] ?>" <?= $selected === 'horses:' . $h['id'] ? 'selected' : '' ?>><?= e($h['name'] . ($h['horse_id'] ? " ({$h['horse_id']})" : '') . ($h['image'] || $h['image_url'] ? '' : ' (no image)')) ?></option>
 							<?php endforeach ?>
 						</optgroup>
 					<?php endif ?>

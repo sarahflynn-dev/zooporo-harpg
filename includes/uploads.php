@@ -58,7 +58,12 @@ function save_character_image(array $file, string $label = 'The image'): ?string
  */
 function make_thumbnail(string $sourceName, ?array $crop): array
 {
-    $path = UPLOAD_DIR . '/' . basename($sourceName);
+    return make_thumbnail_from_path(UPLOAD_DIR . '/' . basename($sourceName), $crop);
+}
+
+/** make_thumbnail() for any image file, e.g. a linked image downloaded by fetch_remote_image(). */
+function make_thumbnail_from_path(string $path, ?array $crop): array
+{
     $src = @imagecreatefromstring((string) file_get_contents($path));
     if (!$src) {
         throw new RuntimeException('The image could not be read to make a thumbnail.');
@@ -146,8 +151,8 @@ function character_image_url(?string $name): ?string
     return $name ? UPLOAD_URL . '/' . rawurlencode($name) : null;
 }
 
-/** The card image for a horse row: its thumbnail, or the full image for horses saved before thumbnails. */
+/** The card image for a row: its thumbnail, or else its full image (uploaded or linked) for rows saved before thumbnails. */
 function character_thumb_url(array $horse): ?string
 {
-    return character_image_url($horse['thumb'] ?? null) ?? character_image_url($horse['image'] ?? null);
+    return character_image_url($horse['thumb'] ?? null) ?? character_image_url($horse['image'] ?? null) ?? (($horse['image_url'] ?? null) ?: null);
 }

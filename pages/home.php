@@ -7,8 +7,8 @@ $hero = featured_hero();
 $featuredHorses = db()->query('SELECT id, horse_id, name, breed, sex, personality FROM characters ORDER BY RANDOM() LIMIT 3')->fetchAll();
 // The collage beside them: a random horse with a picture (one that appears in the gallery if any
 // does), its Horse ID on the stamp, and a random gallery piece it's linked to on the card.
-$collageHorse = db()->query("SELECT c.id, c.horse_id, c.name, c.image, c.thumb FROM characters c
-    WHERE c.image IS NOT NULL
+$collageHorse = db()->query("SELECT c.id, c.horse_id, c.name, c.image, c.thumb, c.image_url FROM characters c
+    WHERE COALESCE(c.thumb, c.image, c.image_url) IS NOT NULL
     ORDER BY EXISTS (SELECT 1 FROM artwork_subjects s WHERE s.subject_type = 'horses' AND s.subject_id = c.id) DESC, RANDOM()
     LIMIT 1")->fetch();
 $collageWork = null;
@@ -95,7 +95,7 @@ if ($collageHorse) {
 			<div class="collage">
 				<?php if ($collageHorse): ?>
 					<a class="photo-link" href="/horses/<?= $collageHorse['id'] ?>" title="<?= e($collageHorse['name']) ?>">
-						<img class="photo" src="<?= e(character_thumb_url($collageHorse)) ?>" alt="<?= e($collageHorse['name']) ?>" />
+						<img class="photo" src="<?= e(character_thumb_url($collageHorse)) ?>" alt="<?= e($collageHorse['name']) ?>" referrerpolicy="no-referrer" />
 					</a>
 					<a class="postage" href="/horses/<?= $collageHorse['id'] ?>" aria-label="Horse ID of <?= e($collageHorse['name']) ?>">
 						<?php // A tag with a ringed handle (the hole shows what's behind it), edged with a dotted line like the old stamp. ?>
@@ -106,7 +106,7 @@ if ($collageHorse) {
 						<?php $workImage = artwork_card_image($collageWork); ?>
 						<a class="tape-card" href="/gallery/<?= $collageWork['id'] ?>" title="<?= e($collageWork['title']) ?>">
 							<?php if ($workImage): ?>
-								<img src="<?= e($workImage) ?>" alt="<?= e($collageWork['title']) ?>" <?= $collageWork['image'] ? '' : 'referrerpolicy="no-referrer"' ?> />
+								<img src="<?= e($workImage) ?>" alt="<?= e($collageWork['title']) ?>" referrerpolicy="no-referrer" />
 							<?php else: ?>
 								<span><?= e($collageWork['title']) ?></span>
 							<?php endif ?>

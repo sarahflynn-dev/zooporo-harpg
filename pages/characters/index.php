@@ -4,7 +4,7 @@ if ($breed !== '' && !isset(breeds()[$breed])) {
     $breed = '';
 }
 
-$sql = 'SELECT id, name, show_name, breed, sex, age, image, thumb FROM characters';
+$sql = 'SELECT id, name, show_name, breed, sex, age, image, thumb, image_url FROM characters';
 $args = [];
 if ($breed !== '') {
     $sql .= ' WHERE breed = ?';

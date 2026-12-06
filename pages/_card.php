@@ -3,7 +3,7 @@
 	<a class="character-card" href="<?= e($url) ?>">
 		<div class="arch">
 			<?php if ($thumbUrl): ?>
-				<img src="<?= e($thumbUrl) ?>" alt="<?= e($name) ?>" loading="lazy" />
+				<img src="<?= e($thumbUrl) ?>" alt="<?= e($name) ?>" loading="lazy" referrerpolicy="no-referrer" />
 			<?php else: ?>
 				<div class="no-image" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></div>
 			<?php endif ?>

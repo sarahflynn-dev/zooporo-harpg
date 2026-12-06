@@ -316,6 +316,23 @@ function db_migrate(PDO $pdo): void
 
         // 20: "Other": rich text under Personality for anything else about the horse.
         'ALTER TABLE characters ADD COLUMN other_info TEXT;',
+
+        // 21: linked images (includes/image_fields.php). A picture can be a link to another site
+        // instead of an upload: the link is stored, never the file. Only the thumbnail cut from it
+        // is kept here. image_url for main images (artworks already have it), thumb_source_url for
+        // custom thumbnail pictures, base_image_url for a horse's base art.
+        <<<SQL
+        ALTER TABLE characters ADD COLUMN image_url TEXT;
+        ALTER TABLE characters ADD COLUMN thumb_source_url TEXT;
+        ALTER TABLE characters ADD COLUMN base_image_url TEXT;
+        ALTER TABLE stables ADD COLUMN image_url TEXT;
+        ALTER TABLE stables ADD COLUMN thumb_source_url TEXT;
+        ALTER TABLE handlers ADD COLUMN image_url TEXT;
+        ALTER TABLE handlers ADD COLUMN thumb_source_url TEXT;
+        ALTER TABLE pets ADD COLUMN image_url TEXT;
+        ALTER TABLE pets ADD COLUMN thumb_source_url TEXT;
+        ALTER TABLE artworks ADD COLUMN thumb_source_url TEXT;
+        SQL,
     ];
 
     $version = (int) $pdo->query('PRAGMA user_version')->fetchColumn();
