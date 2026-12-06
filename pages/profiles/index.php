@@ -27,7 +27,7 @@ $pageTitle = $type['title'];
 	<?php if (!$rows): ?>
 		<p class="lead">No <?= e(strtolower($type['title'])) ?> yet<?= can_add_horses() ? '. <a href="/' . $slug . '/new">Add the first one</a>.' : '.' ?></p>
 	<?php elseif ($slug === 'stables'): ?>
-		<?php // Stables: wide cards, each showing its banner (or else its main picture), with "Name • Specialty". ?>
+		<?php // Stables: wide cards, each showing its banner (or else its main picture), with its name and, under it, its facility. ?>
 		<div class="stable-list">
 			<?php foreach ($rows as $r):
 				$bg = picture_src($r['banner_image'], $r['banner_image_url']) ?? picture_src($r['image'], $r['image_url']);
@@ -35,7 +35,8 @@ $pageTitle = $type['title'];
 				<a class="stable-card<?= $bg ? ' has-image' : '' ?>" href="/stables/<?= (int) $r['id'] ?>">
 					<?php if ($bg): ?><img class="stable-card-bg" src="<?= e($bg) ?>" alt="" loading="lazy" referrerpolicy="no-referrer"<?= $focus ? ' style="object-position:' . e($focus) . '"' : '' ?> /><?php endif ?>
 					<span class="stable-card-text">
-						<?= e($r['name']) ?><?php if ($r['specialty']): ?><span class="stable-card-dot" aria-hidden="true">•</span><?= e($r['specialty']) ?><?php endif ?>
+						<span class="stable-card-name"><?= e($r['name']) ?></span>
+						<?php if ($r['facility']): ?><span class="stable-card-facility"><?= e($r['facility']) ?></span><?php endif ?>
 					</span>
 				</a>
 			<?php endforeach ?>

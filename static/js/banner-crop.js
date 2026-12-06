@@ -159,6 +159,7 @@
     form.addEventListener('input', (e) => {
         if (e.target.name === 'banner_image_url') { clearTimeout(typing); typing = setTimeout(refresh, 500); }
         if (e.target.name === 'name') cardName.textContent = e.target.value.trim() || 'Stable name';
+        if (e.target.name === 'facility') root.querySelector('[data-banner-card-facility]').textContent = e.target.value.trim();
     });
     refresh();
 })();

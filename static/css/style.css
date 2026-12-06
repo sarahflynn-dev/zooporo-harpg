@@ -628,9 +628,11 @@ footer a:hover { color: var(--gold) }
 .stable-card.has-image { color: #fbf8f0 }
 .stable-card.has-image::before { content: ""; position: absolute; inset: 0; z-index: -1; transition: background-color .6s ease;
     background: linear-gradient(to top, rgba(28, 30, 21, .72), rgba(28, 30, 21, .1) 65%) } /* keeps the name readable on any picture */
-.stable-card-text { font-family: var(--serif); font-size: clamp(1.6rem, 3.2vw, 2.4rem); line-height: 1.1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .7rem }
+.stable-card-text { display: flex; flex-direction: column; gap: .15rem }
+.stable-card-name { font-family: var(--serif); font-size: clamp(1.6rem, 3.2vw, 2.4rem); line-height: 1.05 }
+.stable-card-facility { font-family: var(--serif); font-style: italic; font-size: clamp(1.1rem, 2vw, 1.5rem); line-height: 1.15; opacity: .92 }
+.stable-card-facility:empty { display: none }
 .stable-card.has-image .stable-card-text { text-shadow: 0 1px 12px rgba(0, 0, 0, .35) }
-.stable-card-dot { font-size: .5em; position: relative; top: -.25em }
 .stable-card:hover, .stable-card:focus-visible { color: var(--ink); box-shadow: 0 14px 28px -14px rgba(35, 38, 27, .55) }
 .stable-card.has-image:hover, .stable-card.has-image:focus-visible { color: #fff }
 .stable-card:hover .stable-card-bg, .stable-card:focus-visible .stable-card-bg { transform: scale(1.05); filter: brightness(1.22) saturate(.9) }
@@ -690,8 +692,10 @@ footer a:hover { color: var(--gold) }
 .banner-crop-frame:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px }
 .banner-crop-frame img { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; pointer-events: none }
 .banner-cropper.is-empty { display: none }
-.banner-card-preview { min-height: 0; aspect-ratio: 7.5 / 1; padding: .4rem .6rem; pointer-events: none }
-.banner-card-preview .stable-card-text { font-size: 1.05rem }
+.banner-card-preview { min-height: 0; aspect-ratio: 5.5 / 1; padding: .4rem .6rem; pointer-events: none }
+.banner-card-preview .stable-card-text { gap: 0 }
+.banner-card-preview .stable-card-name { font-size: 1.05rem }
+.banner-card-preview .stable-card-facility { font-size: .7rem }
 .banner-current img { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--line-dark) }
 .profile-card { border: 1px solid var(--line-dark); border-radius: 14px; background: transparent; box-shadow: 0 10px 28px -12px rgba(35, 38, 27, .35); padding: 1.6rem 1.8rem }
 .profile-card > :first-child { margin-top: 0 !important }

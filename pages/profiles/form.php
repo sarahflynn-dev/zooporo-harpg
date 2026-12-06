@@ -229,7 +229,10 @@ $pageTitle = $editing ? 'Edit ' . $p['name'] : ($type['new_title'] ?? 'New ' . u
 							<div class="caps form-label mt-3">On the stables list</div>
 							<div class="stable-card has-image banner-card-preview" aria-hidden="true">
 								<img class="stable-card-bg" alt="" referrerpolicy="no-referrer" />
-								<span class="stable-card-text" data-banner-card-name><?= e($p['name'] ?: 'Stable name') ?></span>
+								<span class="stable-card-text">
+									<span class="stable-card-name" data-banner-card-name><?= e($p['name'] ?: 'Stable name') ?></span>
+									<span class="stable-card-facility" data-banner-card-facility><?= e($p['facility'] ?? '') ?></span>
+								</span>
 							</div>
 							<input type="hidden" name="banner_crop" value="<?= e((string) ($saved['banner_crop'] ?? '')) ?>" />
 						</div>
