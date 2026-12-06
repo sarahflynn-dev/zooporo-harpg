@@ -1,8 +1,8 @@
 <?php
-// External links (title + URL) on a horse or a gallery piece, shown under its image.
-// $owner picks the table: 'horse' (character_links) or 'artwork' (artwork_links).
+// External links (title + URL) on a horse, handler, pet or gallery piece, shown under its image.
+// $owner picks the table (LINK_TABLES).
 
-const LINK_TABLES = ['horse' => ['character_links', 'character_id'], 'artwork' => ['artwork_links', 'artwork_id']];
+const LINK_TABLES = ['horse' => ['character_links', 'character_id'], 'handler' => ['handler_links', 'handler_id'], 'pet' => ['pet_links', 'pet_id'], 'stable' => ['stable_links', 'stable_id'], 'artwork' => ['artwork_links', 'artwork_id']];
 
 const LINKS_MAX = 25;
 

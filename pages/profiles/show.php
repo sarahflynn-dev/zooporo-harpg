@@ -12,91 +12,136 @@ $p = $stmt->fetch() ?: not_found();
 $isOwner = can_add_horses() && current_user()['id'] === $p['user_id'];
 $pageTitle = $p['name'];
 
-// A stable lists its members.
+// A stable lists its horses, handlers and pets together, as one grid of small thumbnails. The
+// tooltip shows a horse's show name, a handler's first name, or a pet's name.
 $members = [];
 if ($slug === 'stables') {
     foreach (['horses' => 'characters', 'handlers' => 'handlers', 'pets' => 'pets'] as $key => $table) {
         $q = db()->prepare("SELECT * FROM $table WHERE stable_id = ? ORDER BY name COLLATE NOCASE");
         $q->execute([$p['id']]);
-        $members[$key] = $q->fetchAll();
+        foreach ($q->fetchAll() as $m) {
+            $members[] = [
+                'kind' => rtrim($key, 's'), 'url' => "/$key/{$m['id']}", 'name' => $m['name'],
+                'tip' => match ($key) {
+                    'horses' => $m['show_name'] ?: $m['name'],
+                    'handlers' => $m['first_name'] ?: $m['name'],
+                    'pets' => $m['name'],
+                },
+                'breed' => $key === 'horses' ? $m['breed'] : '',
+                'thumb' => character_thumb_url($m), 'added' => $m['created_at'],
+            ];
+        }
     }
+    usort($members, fn($a, $b) => strcasecmp($a['name'], $b['name']));
+    $memberBreeds = array_unique(array_filter(array_column($members, 'breed')));
+    $memberKinds = array_count_values(array_column($members, 'kind'));
 }
+
+// The main image and any extra images (includes/profile_images.php).
+$gallery = profile_gallery($p, load_profile_images($slug, (int) $p['id']));
 
 $facts = [];
 if ($type['in_stable'] && $p['stable_name']) {
     $facts['Stable'] = '<a href="/stables/' . (int) $p['stable_id'] . '">' . e($p['stable_name']) . '</a>';
 }
-foreach ($type['fields'] as $field => $def) {
-    if ($def['type'] === 'text' && ($p[$field] ?? '') !== '') {
-        $facts[$def['label']] = e($p[$field]);
-    }
-}
+if (isset($type['name_fact'])) $facts[$type['name_fact']] = e($p['name']); // stables: "Title"
+$facts += profile_facts($type, $p);
+$links = isset($type['links']) ? load_links($p['id'], $type['links']) : [];
 ?>
 <section class="page-section">
 	<a class="link-arrow plain caps mb-4 d-inline-flex back-link" href="/<?= $slug ?>">All <?= e(strtolower($type['title'])) ?></a>
+	<?php if (!empty($type['banner'])): ?>
+		<?php // Stables: the banner across the top, the name centered under it, then the picture in a frame beside the info. ?>
+		<?php if ($banner = picture_src($p['banner_image'], $p['banner_image_url'])): $crop = banner_crop($p['banner_crop'] ?? null); ?>
+			<div class="stable-banner<?= $crop ? ' is-cropped' : '' ?>"><img src="<?= e($banner) ?>" alt="" referrerpolicy="no-referrer"<?= $crop ? ' style="' . e($crop['img']) . '"' : '' ?> /></div>
+		<?php endif ?>
+		<h1 class="display page-title text-center stable-title"><?= e($p['name']) ?></h1>
+		<div class="row g-5">
+			<div class="col-lg-6 stable-art-col">
+				<?php $galleryMain = $galleryEmpty = ['<div class="stable-frame">', '</div>']; require __DIR__ . '/_gallery.php'; ?>
+				<?php require __DIR__ . '/_links.php'; ?>
+			</div>
+			<div class="col-lg-6">
+				<?php require __DIR__ . '/_info.php'; ?>
+			</div>
+		</div>
+	<?php else: ?>
 	<div class="row g-5">
-		<div class="col-lg-7">
-			<?php if ($art = picture_src($p['image'], $p['image_url'])): ?>
-				<?php // The full main artwork (uploaded or linked), uncropped; the thumbnail is only for cards. ?>
-				<img class="profile-artwork" src="<?= e($art) ?>" alt="<?= e($p['name']) ?>" referrerpolicy="no-referrer" />
-			<?php else: ?>
-				<div class="arch-outline">
-					<div class="arch character-portrait"><div class="no-image" aria-hidden="true"><i class="icon-badge" aria-hidden="true"></i></div></div>
-				</div>
-			<?php endif ?>
+		<?php // As on horse pages: the art centered in a column as tall as the info, the links at the bottom. ?>
+		<div class="col-lg-7 profile-art-col">
+			<?php
+			// The full main artwork (uploaded or linked), uncropped (the thumbnail is only for cards), centered.
+			$galleryMain = ['<div class="art-stage">', '</div>'];
+			$galleryEmpty = ['<div class="art-stage"><div class="arch-outline"><div class="arch character-portrait">', '</div></div></div>'];
+			require __DIR__ . '/_gallery.php';
+			require __DIR__ . '/_links.php';
+			?>
 		</div>
 		<div class="col-lg-5">
 			<p class="caps mb-1 opacity-75"><?= e(ucfirst($type['one'])) ?></p>
 			<h1 class="display page-title mb-4"><?= e($p['name']) ?></h1>
-			<div class="profile-card">
-			<?php if ($facts): ?>
-				<dl class="facts">
-					<?php foreach ($facts as $label => $html): ?>
-						<dt class="caps"><?= e($label) ?></dt>
-						<dd><?= $html ?></dd>
-					<?php endforeach ?>
-				</dl>
-			<?php endif ?>
-			<?php foreach ($type['fields'] as $field => $def): ?>
-				<?php if ($def['type'] === 'textarea' && ($p[$field] ?? '') !== ''): ?>
-					<h2 class="caps mt-4 mb-2"><?= e($def['label']) ?></h2>
-					<div class="story"><?= nl2br(e($p[$field])) ?></div>
-				<?php endif ?>
-			<?php endforeach ?>
-			</div>
-			<?php if ($isOwner): ?>
-				<div class="d-flex gap-3 mt-4">
-					<a class="btn-site" href="/<?= $slug ?>/<?= $p['id'] ?>/edit">Edit</a>
-					<form method="post" action="/<?= $slug ?>/<?= $p['id'] ?>/delete" onsubmit="return confirm('Delete this <?= $type['one'] ?>? This cannot be undone.<?= $slug === 'stables' ? ' Its horses, handlers and pets are kept but no longer belong to a stable.' : '' ?>')">
-						<?= csrf_field() ?>
-						<button class="btn-site btn-danger-site" type="submit">Delete</button>
-					</form>
-				</div>
-			<?php endif ?>
+			<?php require __DIR__ . '/_info.php'; ?>
 		</div>
 	</div>
+	<?php endif ?>
 
 	<?php if (isset(SUBJECT_TYPES[$slug])) render_works($slug, (int) $p['id']); ?>
 
 	<?php if ($slug === 'stables'): ?>
-		<?php foreach (['horses' => ['Horses', 'horse'], 'handlers' => ['Handlers', 'handler'], 'pets' => ['Pets', 'pet']] as $key => [$heading, $one]): ?>
-			<div class="d-flex align-items-center justify-content-between gap-3 mt-5 mb-4 member-heading">
-				<h2 class="caps mb-0"><?= $heading ?> (<?= count($members[$key]) ?>)</h2>
-				<?php if ($isOwner): ?><a class="link-arrow caps" href="/<?= $key ?>/new?stable=<?= $p['id'] ?>">Add <?= $one ?></a><?php endif ?>
-			</div>
-			<?php if (!$members[$key]): ?>
-				<p>No <?= strtolower($heading) ?> yet.</p>
-			<?php else: ?>
-				<div class="row g-4">
-					<?php foreach ($members[$key] as $m):
-						match ($key) {
-							'horses' => horse_card($m),
-							'handlers' => render_card("/handlers/{$m['id']}", $m['name'], character_thumb_url($m), (string) $m['role']),
-							'pets' => render_card("/pets/{$m['id']}", $m['name'], character_thumb_url($m), (string) $m['species']),
-						};
-					endforeach ?>
+		<div class="stable-members" data-members>
+			<div class="member-heading d-flex flex-wrap align-items-center justify-content-between gap-3 mt-5 mb-4">
+				<div>
+					<h2 class="caps mb-1">Members <span class="member-count" data-member-count><?= count($members) ?></span></h2>
+					<?php if ($isOwner): ?>
+						<div class="member-add">
+							<a href="/horses/new?stable=<?= $p['id'] ?>">+ Horse</a>
+							<a href="/handlers/new?stable=<?= $p['id'] ?>">+ Handler</a>
+							<a href="/pets/new?stable=<?= $p['id'] ?>">+ Pet</a>
+						</div>
+					<?php endif ?>
 				</div>
+				<?php if (count($members) > 1): ?>
+					<div class="member-filters" role="group" aria-label="Filter members">
+						<select class="form-select form-select-sm" name="member-kind" aria-label="Show">
+							<option value="">Everyone</option>
+							<?php foreach (['horse' => 'Horses', 'handler' => 'Handlers', 'pet' => 'Pets'] as $k => $label): ?>
+								<?php if (!empty($memberKinds[$k])): ?><option value="<?= $k ?>"><?= $label ?> (<?= $memberKinds[$k] ?>)</option><?php endif ?>
+							<?php endforeach ?>
+						</select>
+						<?php if ($memberBreeds): ?>
+							<select class="form-select form-select-sm" name="member-breed" aria-label="Breed">
+								<option value="">All breeds</option>
+								<?php foreach ($memberBreeds as $b): ?><option value="<?= e($b) ?>"><?= e(breed_name($b)) ?></option><?php endforeach ?>
+							</select>
+						<?php endif ?>
+						<select class="form-select form-select-sm" name="member-sort" aria-label="Sort">
+							<option value="az">A–Z</option>
+							<option value="za">Z–A</option>
+							<option value="new">Newest</option>
+							<option value="old">Oldest</option>
+						</select>
+					</div>
+				<?php endif ?>
+			</div>
+			<?php if (!$members): ?>
+				<p>No horses, handlers or pets yet.</p>
+			<?php else: ?>
+				<div class="member-grid">
+					<?php foreach ($members as $m): ?>
+						<a class="member-tile" href="<?= e($m['url']) ?>" data-kind="<?= $m['kind'] ?>" data-breed="<?= e($m['breed']) ?>" data-name="<?= e(mb_strtolower($m['name'])) ?>" data-added="<?= e($m['added']) ?>"
+							data-bs-toggle="tooltip" data-bs-title="<?= e($m['tip']) ?>" aria-label="<?= e($m['name']) ?> (<?= $m['kind'] ?>)">
+							<?php if ($m['thumb']): ?>
+								<img src="<?= e($m['thumb']) ?>" alt="" loading="lazy" referrerpolicy="no-referrer" />
+							<?php else: ?>
+								<span class="member-initial" aria-hidden="true"><?= e(mb_strtoupper(mb_substr($m['name'], 0, 1))) ?></span>
+							<?php endif ?>
+							<span class="member-kind" aria-hidden="true"><?= ucfirst($m['kind']) ?></span>
+						</a>
+					<?php endforeach ?>
+				</div>
+				<p class="form-text" data-member-none hidden>Nothing matches these filters.</p>
+				<script src="<?= asset('/static/js/stable-members.js') ?>" defer></script>
 			<?php endif ?>
-		<?php endforeach ?>
+		</div>
 	<?php endif ?>
 </section>

@@ -618,6 +618,81 @@ footer a:hover { color: var(--gold) }
 .profile-artwork { display: block; max-width: 100%; height: auto }
 
 /* Profile pages: the details under the name sit in a bordered card */
+/* The stables list: wide cards with the stable's banner behind "Name • Specialty" */
+.stable-list { display: grid; gap: 1.4rem }
+.stable-card { position: relative; display: flex; align-items: flex-end; min-height: 9.25rem; padding: .9rem 1.1rem; overflow: hidden; isolation: isolate;
+    border: 1px solid var(--line-dark); border-radius: 10px; background: var(--paper-2); color: var(--ink); text-decoration: none;
+    box-shadow: 0 8px 20px -14px rgba(35, 38, 27, .45); transition: box-shadow .35s ease }
+.stable-card-bg { position: absolute; inset: 0; z-index: -2; width: 100%; height: 100%; object-fit: cover;
+    transition: transform .6s cubic-bezier(.2, .7, .2, 1), filter .6s ease }
+.stable-card.has-image { color: #fbf8f0 }
+.stable-card.has-image::before { content: ""; position: absolute; inset: 0; z-index: -1; transition: background-color .6s ease;
+    background: linear-gradient(to top, rgba(28, 30, 21, .72), rgba(28, 30, 21, .1) 65%) } /* keeps the name readable on any picture */
+.stable-card-text { font-family: var(--serif); font-size: clamp(1.6rem, 3.2vw, 2.4rem); line-height: 1.1; display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .7rem }
+.stable-card.has-image .stable-card-text { text-shadow: 0 1px 12px rgba(0, 0, 0, .35) }
+.stable-card-dot { font-size: .5em; position: relative; top: -.25em }
+.stable-card:hover, .stable-card:focus-visible { color: var(--ink); box-shadow: 0 14px 28px -14px rgba(35, 38, 27, .55) }
+.stable-card.has-image:hover, .stable-card.has-image:focus-visible { color: #fff }
+.stable-card:hover .stable-card-bg, .stable-card:focus-visible .stable-card-bg { transform: scale(1.05); filter: brightness(1.22) saturate(.9) }
+.stable-card.has-image:hover::before, .stable-card.has-image:focus-visible::before { background-color: rgba(255, 255, 255, .18) }
+@media (prefers-reduced-motion: reduce) { .stable-card-bg { transition: none } .stable-card:hover .stable-card-bg { transform: none } }
+
+/* Stable pages: banner, centered name, the picture in a rounded frame beside the info */
+.stable-banner { margin-bottom: 2rem; border-radius: 14px; overflow: hidden; box-shadow: 0 10px 28px -12px rgba(35, 38, 27, .35) }
+.stable-banner img { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover }
+/* A cropped banner: the box keeps 3:1 and the picture is placed by banner_crop() (includes/profiles.php). */
+.stable-banner.is-cropped { position: relative; aspect-ratio: 3 / 1 }
+.stable-banner.is-cropped img { position: absolute; top: 0; max-width: none; height: auto; aspect-ratio: auto; object-fit: fill }
+.stable-title { margin-bottom: 2.4rem }
+.stable-frame { max-width: 27rem; border-radius: 18px; overflow: hidden; box-shadow: 0 14px 34px -12px rgba(35, 38, 27, .45); border: 1px solid var(--line-dark); background: var(--paper-2) }
+/* The frame, caption, image strip and links are centered in their column. */
+.stable-art-col .stable-frame { margin-inline: auto }
+.stable-art-col .image-caption { text-align: center }
+.stable-art-col .image-strip, .stable-art-col .image-links { justify-content: center }
+.stable-frame img { display: block; width: 100%; height: auto }
+.stable-frame .no-image { aspect-ratio: 4 / 3; display: flex; align-items: center; justify-content: center; font-size: 2.4rem; color: var(--gold) }
+/* More images: a strip under the main picture of a stable, handler or pet (pages/profiles/_gallery.php) */
+.image-caption { margin: .6rem 0 0; font-size: .95rem; font-style: italic; color: var(--ink-soft) }
+.image-strip { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: 1rem }
+.strip-thumb { display: block; width: 4.2rem; height: 4.2rem; border-radius: 8px; overflow: hidden; border: 1px solid var(--line-dark); opacity: .7; transition: opacity .15s ease, box-shadow .15s ease }
+.strip-thumb img { width: 100%; height: 100%; object-fit: cover; display: block }
+.strip-thumb:hover, .strip-thumb:focus-visible { opacity: 1 }
+.strip-thumb.is-active { opacity: 1; box-shadow: 0 0 0 2px var(--paper), 0 0 0 3px var(--moss) }
+.extra-images { list-style: none; padding: 0; margin: 0 0 1rem; display: grid; gap: .6rem }
+.extra-image { display: flex; gap: .8rem; align-items: center }
+.extra-image img { width: 4.2rem; height: 4.2rem; object-fit: cover; border-radius: 6px; border: 1px solid var(--line-dark); flex: none }
+.extra-fields { flex: 1; min-width: 0 }
+.extra-fields .form-check { margin: .3rem 0 0 }
+
+/* A stable's members: one grid of small thumbnails, filtered in the browser (static/js/stable-members.js) */
+.member-heading h2 { display: flex; align-items: baseline; gap: .6rem }
+.member-count { font-size: .7rem; opacity: .6; letter-spacing: .08em }
+.member-add { display: flex; gap: 1rem; font-family: var(--sans); font-size: .78rem }
+.member-add a { color: var(--moss); text-decoration: none }
+.member-add a:hover { color: var(--gold) }
+.member-filters { display: flex; flex-wrap: wrap; gap: .5rem }
+.member-filters .form-select { width: auto; min-width: 8.5rem }
+.member-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(6.5rem, 1fr)); gap: .8rem }
+.member-tile { position: relative; display: block; aspect-ratio: 5 / 7; border-radius: 10px; overflow: hidden; border: 1px solid var(--line-dark);
+    background: var(--paper-2); box-shadow: 0 6px 14px -8px rgba(35, 38, 27, .4); transition: transform .15s ease, box-shadow .15s ease }
+.member-tile[hidden] { display: none }
+.member-tile:hover, .member-tile:focus-visible { transform: translateY(-3px); box-shadow: 0 12px 20px -10px rgba(35, 38, 27, .5) }
+.member-tile img { width: 100%; height: 100%; object-fit: cover; display: block }
+.member-initial { position: absolute; inset: 0; display: grid; place-items: center; font-family: var(--serif, inherit); font-size: 2rem; color: var(--gold) }
+.member-kind { position: absolute; left: .35rem; bottom: .35rem; padding: .05rem .4rem; border-radius: 999px; background: rgba(35, 38, 27, .7); color: #f3efe4;
+    font-family: var(--sans); font-size: .55rem; letter-spacing: .1em; text-transform: uppercase }
+@media (max-width: 575.98px) { .member-filters { width: 100% } .member-filters .form-select { flex: 1; min-width: 0 } }
+
+/* The banner cropper on the stable form (static/js/banner-crop.js) */
+.banner-crop-frame { position: relative; width: 100%; aspect-ratio: 3 / 1; overflow: hidden; border-radius: 8px; background: var(--paper-2);
+    border: 1px solid var(--line-dark); cursor: grab; touch-action: none; user-select: none }
+.banner-crop-frame.is-dragging { cursor: grabbing }
+.banner-crop-frame:focus-visible { outline: 2px solid var(--moss); outline-offset: 2px }
+.banner-crop-frame img { position: absolute; top: 0; left: 0; max-width: none; transform-origin: 0 0; pointer-events: none }
+.banner-cropper.is-empty { display: none }
+.banner-card-preview { min-height: 0; aspect-ratio: 7.5 / 1; padding: .4rem .6rem; pointer-events: none }
+.banner-card-preview .stable-card-text { font-size: 1.05rem }
+.banner-current img { display: block; width: 100%; aspect-ratio: 3 / 1; object-fit: cover; border-radius: 8px; border: 1px solid var(--line-dark) }
 .profile-card { border: 1px solid var(--line-dark); border-radius: 14px; background: transparent; box-shadow: 0 10px 28px -12px rgba(35, 38, 27, .35); padding: 1.6rem 1.8rem }
 .profile-card > :first-child { margin-top: 0 !important }
 .profile-card > :last-child { margin-bottom: 0 }

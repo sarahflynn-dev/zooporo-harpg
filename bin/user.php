@@ -99,13 +99,18 @@ switch ($command) {
         $images = [];
         $rows = [];
         foreach (['characters', 'stables', 'handlers', 'pets', 'artworks'] as $table) {
-            $columns = 'image, thumb, thumb_source' . ($table === 'characters' ? ', base_image' : '');
+            $columns = 'image, thumb, thumb_source' . ($table === 'characters' ? ', base_image' : '') . ($table === 'stables' ? ', banner_image' : '');
             $stmt = db()->prepare("SELECT $columns FROM $table WHERE user_id = ?");
             $stmt->execute([$user['id']]);
             foreach ($stmt->fetchAll() as $row) {
                 array_push($images, ...array_values($row));
                 if ($table === 'characters') $rows[] = $row;
             }
+        }
+        foreach (['stable_images' => ['stables', 'stable_id'], 'handler_images' => ['handlers', 'handler_id'], 'pet_images' => ['pets', 'pet_id']] as $extra => [$table, $column]) {
+            $stmt = db()->prepare("SELECT x.image FROM $extra x JOIN $table o ON o.id = x.$column WHERE o.user_id = ? AND x.image IS NOT NULL");
+            $stmt->execute([$user['id']]);
+            array_push($images, ...$stmt->fetchAll(PDO::FETCH_COLUMN)); // "More images" files
         }
         foreach (['horses' => 'characters', 'handlers' => 'handlers', 'pets' => 'pets'] as $type => $table) {
             db()->prepare("DELETE FROM artwork_subjects WHERE subject_type = ? AND subject_id IN (SELECT id FROM $table WHERE user_id = ?)")

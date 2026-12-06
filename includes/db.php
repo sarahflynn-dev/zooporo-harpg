@@ -333,6 +333,103 @@ function db_migrate(PDO $pdo): void
         ALTER TABLE pets ADD COLUMN thumb_source_url TEXT;
         ALTER TABLE artworks ADD COLUMN thumb_source_url TEXT;
         SQL,
+
+        // 22: more about handlers (PROFILE_TYPES in includes/profiles.php): name parts, age, height,
+        // specialty, and a relationship status with an optional partner (a name, and the partner's
+        // handler id when they're a handler here). Bios and descriptions became rich text; older
+        // plain text is turned into paragraphs when shown or edited.
+        <<<SQL
+        ALTER TABLE handlers ADD COLUMN first_name TEXT;
+        ALTER TABLE handlers ADD COLUMN middle_name TEXT;
+        ALTER TABLE handlers ADD COLUMN last_name TEXT;
+        ALTER TABLE handlers ADD COLUMN age TEXT;
+        ALTER TABLE handlers ADD COLUMN height TEXT;
+        ALTER TABLE handlers ADD COLUMN specialty TEXT;
+        ALTER TABLE handlers ADD COLUMN relationship_status TEXT;
+        ALTER TABLE handlers ADD COLUMN partner_name TEXT;
+        ALTER TABLE handlers ADD COLUMN partner_id INTEGER REFERENCES handlers(id) ON DELETE SET NULL;
+        SQL,
+
+        // 23: titled external links on handlers, like horses' (includes/links.php).
+        <<<SQL
+        CREATE TABLE handler_links (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            handler_id INTEGER NOT NULL REFERENCES handlers(id) ON DELETE CASCADE,
+            position   INTEGER NOT NULL,
+            title      TEXT NOT NULL,
+            url        TEXT NOT NULL
+        );
+        CREATE INDEX handler_links_handler ON handler_links(handler_id, position);
+        SQL,
+
+        // 24: more about pets: age, size (PET_SIZES), owner (a handler) and titled external links.
+        <<<SQL
+        ALTER TABLE pets ADD COLUMN age TEXT;
+        ALTER TABLE pets ADD COLUMN size TEXT;
+        ALTER TABLE pets ADD COLUMN owner_id INTEGER REFERENCES handlers(id) ON DELETE SET NULL;
+        CREATE TABLE pet_links (
+            id       INTEGER PRIMARY KEY AUTOINCREMENT,
+            pet_id   INTEGER NOT NULL REFERENCES pets(id) ON DELETE CASCADE,
+            position INTEGER NOT NULL,
+            title    TEXT NOT NULL,
+            url      TEXT NOT NULL
+        );
+        CREATE INDEX pet_links_pet ON pet_links(pet_id, position);
+        SQL,
+
+        // 25: more about stables: facility, specialty, location, and a banner across the top of the
+        // page (uploaded, or linked like other pictures: includes/image_fields.php).
+        <<<SQL
+        ALTER TABLE stables ADD COLUMN facility TEXT;
+        ALTER TABLE stables ADD COLUMN specialty TEXT;
+        ALTER TABLE stables ADD COLUMN location TEXT;
+        ALTER TABLE stables ADD COLUMN banner_image TEXT;
+        ALTER TABLE stables ADD COLUMN banner_image_url TEXT;
+        SQL,
+
+        // 26: titled links on stables (like handlers and pets), and any number of extra images on
+        // stables, handlers and pets (includes/profile_images.php), each uploaded (image) or linked
+        // (image_url), with an optional caption.
+        <<<SQL
+        CREATE TABLE stable_links (
+            id       INTEGER PRIMARY KEY AUTOINCREMENT,
+            stable_id INTEGER NOT NULL REFERENCES stables(id) ON DELETE CASCADE,
+            position INTEGER NOT NULL,
+            title    TEXT NOT NULL,
+            url      TEXT NOT NULL
+        );
+        CREATE INDEX stable_links_stable ON stable_links(stable_id, position);
+        CREATE TABLE stable_images (
+            id        INTEGER PRIMARY KEY AUTOINCREMENT,
+            stable_id INTEGER NOT NULL REFERENCES stables(id) ON DELETE CASCADE,
+            position  INTEGER NOT NULL,
+            image     TEXT,
+            image_url TEXT,
+            caption   TEXT
+        );
+        CREATE INDEX stable_images_stable ON stable_images(stable_id, position);
+        CREATE TABLE handler_images (
+            id         INTEGER PRIMARY KEY AUTOINCREMENT,
+            handler_id INTEGER NOT NULL REFERENCES handlers(id) ON DELETE CASCADE,
+            position   INTEGER NOT NULL,
+            image      TEXT,
+            image_url  TEXT,
+            caption    TEXT
+        );
+        CREATE INDEX handler_images_handler ON handler_images(handler_id, position);
+        CREATE TABLE pet_images (
+            id        INTEGER PRIMARY KEY AUTOINCREMENT,
+            pet_id    INTEGER NOT NULL REFERENCES pets(id) ON DELETE CASCADE,
+            position  INTEGER NOT NULL,
+            image     TEXT,
+            image_url TEXT,
+            caption   TEXT
+        );
+        CREATE INDEX pet_images_pet ON pet_images(pet_id, position);
+        SQL,
+
+        // 27: an optional crop for a stable's banner (banner_crop(), includes/profiles.php).
+        'ALTER TABLE stables ADD COLUMN banner_crop TEXT;',
     ];
 
     $version = (int) $pdo->query('PRAGMA user_version')->fetchColumn();

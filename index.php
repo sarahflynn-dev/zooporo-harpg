@@ -37,6 +37,7 @@ require __DIR__ . '/includes/pedigree.php';
 require __DIR__ . '/includes/prestige.php';
 require __DIR__ . '/includes/image_fields.php';
 require __DIR__ . '/includes/profiles.php';
+require __DIR__ . '/includes/profile_images.php';
 require __DIR__ . '/includes/audit.php';
 require __DIR__ . '/includes/gallery.php';
 require __DIR__ . '/includes/settings.php';

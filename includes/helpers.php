@@ -45,6 +45,11 @@ function csrf_field(): string
 
 function csrf_check(): void
 {
+    // PHP drops the whole form when the upload is over post_max_size, so say that rather than "session expired".
+    if (!$_POST && !$_FILES && (int) ($_SERVER['CONTENT_LENGTH'] ?? 0) > 0) {
+        http_response_code(413);
+        exit('That was too much to upload at once (the limit is ' . ini_get('post_max_size') . 'B in total). Go back and add fewer or smaller images per save.');
+    }
     if (!hash_equals(csrf_token(), (string) ($_POST['_csrf'] ?? ''))) {
         http_response_code(400);
         exit('Your session expired. Go back, reload the page and try again.');
