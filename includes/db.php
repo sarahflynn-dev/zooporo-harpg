@@ -430,6 +430,10 @@ function db_migrate(PDO $pdo): void
 
         // 27: an optional crop for a stable's banner (banner_crop(), includes/profiles.php).
         'ALTER TABLE stables ADD COLUMN banner_crop TEXT;',
+
+        // 28: a handler's name is now built from its first, middle and last name (the form has no
+        // Name field), so a handler saved before then gets its whole name as its first name.
+        "UPDATE handlers SET first_name = name WHERE first_name IS NULL OR trim(first_name) = '';",
     ];
 
     $version = (int) $pdo->query('PRAGMA user_version')->fetchColumn();

@@ -29,10 +29,17 @@ if (!$editing && $type['in_stable'] && isset($_GET['stable'])) {
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $p['name'] = trim((string) ($_POST['name'] ?? ''));
-    if ($p['name'] === '') $errors[] = 'Give the ' . $type['one'] . ' a name.';
-    if (mb_strlen($p['name']) > 80) $errors[] = 'Name can be at most 80 characters.';
     [$p, $fieldErrors] = parse_profile_fields($type, $p, $_POST, $editing ? (int) $p['id'] : 0);
+    if (!empty($type['name_from_parts'])) {
+        // Handlers: the name shown everywhere is "First Middle Last".
+        $parts = array_filter(array_map(fn($f) => trim((string) $p[$f]), array_keys(array_filter($type['fields'], fn($d) => ($d['part'] ?? null) === 'name'))), 'strlen');
+        $p['name'] = implode(' ', $parts);
+        if (trim((string) $p['first_name']) === '') $errors[] = 'Give the ' . $type['one'] . ' a first name.';
+    } else {
+        $p['name'] = trim((string) ($_POST['name'] ?? ''));
+        if ($p['name'] === '') $errors[] = 'Give the ' . $type['one'] . ' a name.';
+        if (mb_strlen($p['name']) > 80) $errors[] = 'Name can be at most 80 characters.';
+    }
     array_push($errors, ...$fieldErrors);
     if ($linkOwner) {
         [$links, $linkErrors] = parse_link_rows($_POST['links'] ?? []);
@@ -119,17 +126,22 @@ $pageTitle = $editing ? 'Edit ' . $p['name'] : ($type['new_title'] ?? 'New ' . u
 		<div class="row g-4">
 			<div class="col-lg-7">
 				<div class="row g-3">
-					<div class="col-md-<?= $type['in_stable'] ? 6 : 12 ?>">
-						<label class="caps form-label" for="name">Name *</label>
-						<input class="form-control" id="name" name="name" value="<?= e($p['name']) ?>" maxlength="80" required />
-					</div>
-					<?php if ($type['in_stable']): ?>
-						<div class="col-md-6">
-							<label class="caps form-label" for="stable_id">Stable</label>
-							<?= stable_select($stables, $p['stable_id'] !== null ? (int) $p['stable_id'] : null) ?>
+					<?php $fromParts = !empty($type['name_from_parts']); $stableShown = !$type['in_stable']; ?>
+					<?php $stableField = function () use ($stables, $p) { ?>
+						<label class="caps form-label" for="stable_id">Stable</label>
+						<?= stable_select($stables, $p['stable_id'] !== null ? (int) $p['stable_id'] : null) ?>
+					<?php }; ?>
+					<?php if (!$fromParts): ?>
+						<div class="col-md-<?= $type['in_stable'] ? 6 : 12 ?>">
+							<label class="caps form-label" for="name">Name *</label>
+							<input class="form-control" id="name" name="name" value="<?= e($p['name']) ?>" maxlength="80" required />
 						</div>
+						<?php if (!$stableShown): $stableShown = true; ?><div class="col-md-6"><?php $stableField() ?></div><?php endif ?>
 					<?php endif ?>
 					<?php foreach ($type['fields'] as $field => $def): ?>
+						<?php if (!$stableShown && ($def['part'] ?? null) !== 'name'): $stableShown = true; // after the name parts ?>
+							<div class="col-12"><?php $stableField() ?></div>
+						<?php endif ?>
 						<div class="col-md-<?= $def['col'] ?? 12 ?>">
 							<?php if ($def['type'] === 'rich'): ?>
 								<label class="caps form-label" for="<?= $field ?>"><?= e($def['label']) ?></label>
@@ -169,8 +181,9 @@ $pageTitle = $editing ? 'Edit ' . $p['name'] : ($type['new_title'] ?? 'New ' . u
 									</div>
 								</div>
 							<?php else: ?>
-								<label class="caps form-label" for="<?= $field ?>"><?= e($def['label']) ?></label>
-								<input class="form-control" id="<?= $field ?>" name="<?= $field ?>" value="<?= e($p[$field] ?? '') ?>" maxlength="<?= $def['max'] ?>" placeholder="<?= e($def['placeholder'] ?? '') ?>" />
+								<?php $required = $fromParts && $field === 'first_name'; ?>
+								<label class="caps form-label" for="<?= $field ?>"><?= e($def['label']) ?><?= $required ? ' *' : '' ?></label>
+								<input class="form-control" id="<?= $field ?>" name="<?= $field ?>" value="<?= e($p[$field] ?? '') ?>" maxlength="<?= $def['max'] ?>" placeholder="<?= e($def['placeholder'] ?? '') ?>"<?= $required ? ' required' : '' ?> />
 							<?php endif ?>
 						</div>
 					<?php endforeach ?>

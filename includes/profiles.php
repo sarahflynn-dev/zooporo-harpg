@@ -9,7 +9,8 @@
 // a partner: a name, linked to that handler's page when it's a handler on this site; stored in
 // partner_name and partner_id). Fields are shown in this order, and only when filled in; text
 // fields with 'part' => 'name' are joined into one "Name" line. 'col' is the form column width.
-// A type with 'links' also has titled external links, like horses.
+// A type with 'links' also has titled external links, like horses. With 'name_from_parts' the form has
+// no Name field: the record's name is its name parts joined, and the first of them is required.
 
 const PET_SIZES = ['teacup' => 'Teacup', 'pygmy' => 'Pygmy', 'miniature' => 'Miniature', 'small' => 'Small', 'medium' => 'Medium', 'large' => 'Large', 'livestock' => 'Livestock'];
 
@@ -35,6 +36,7 @@ const PROFILE_TYPES = [
         'one' => 'handler',
         'title' => 'Handlers',
         'in_stable' => true,
+        'name_from_parts' => true, // no Name field: the name is the first, middle and last name joined (first required)
         'links' => 'handler', // titled external links under the image (LINK_TABLES in includes/links.php)
         'fields' => [
             'first_name' => ['label' => 'First name', 'type' => 'text', 'max' => 40, 'part' => 'name', 'col' => 4],
