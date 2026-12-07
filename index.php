@@ -37,6 +37,7 @@ require __DIR__ . '/includes/pedigree.php';
 require __DIR__ . '/includes/prestige.php';
 require __DIR__ . '/includes/image_fields.php';
 require __DIR__ . '/includes/profiles.php';
+require __DIR__ . '/includes/horse_fields.php';
 require __DIR__ . '/includes/profile_images.php';
 require __DIR__ . '/includes/audit.php';
 require __DIR__ . '/includes/gallery.php';
@@ -82,6 +83,8 @@ $routes = [
     '#^/gallery/(\d+)/delete$#' => 'gallery/delete',
     '#^/horses$#' => 'characters/index',
     '#^/horses/new$#' => 'characters/form',
+    '#^/horses/mass-edit$#' => 'characters/mass_edit', // admins: every horse's fields in one table
+    '#^/horses/mass-upload$#' => 'characters/mass_upload', // admins: several new horses at once
     '#^/horses/(\d+)$#' => 'characters/show',
     '#^/horses/(\d+)/edit$#' => 'characters/form',
     '#^/horses/(\d+)/delete$#' => 'characters/delete',

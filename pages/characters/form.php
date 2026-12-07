@@ -28,24 +28,8 @@ if (!$editing && isset($_GET['stable'])) {
 $errors = [];
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     csrf_check();
-    $limits = ['name' => 80, 'show_name' => 120, 'height' => 30, 'age' => 40, 'coat' => 200, 'genotype' => 300, 'personality' => 2000];
-    $labels = ['coat' => 'Phenotype', 'show_name' => 'Show name']; // the coat column is labeled Phenotype
-    foreach (['name', 'show_name', 'breed', 'sex', 'height', 'age', 'coat', 'genotype', 'personality'] as $field) {
-        $c[$field] = trim((string) ($_POST[$field] ?? ''));
-        if (isset($limits[$field]) && mb_strlen($c[$field]) > $limits[$field]) {
-            $errors[] = ($labels[$field] ?? ucfirst($field)) . " can be at most {$limits[$field]} characters.";
-        }
-    }
-    $c['story'] = sanitize_literature((string) ($_POST['story'] ?? ''));
-    $c['other_info'] = sanitize_literature((string) ($_POST['other_info'] ?? ''));
-    if ($c['other_info'] && mb_strlen(html_entity_decode(strip_tags($c['other_info']), ENT_QUOTES | ENT_HTML5)) > 10000) {
-        $errors[] = 'Other can be at most 10,000 characters.';
-    }
-    if ($c['story'] && mb_strlen(html_entity_decode(strip_tags($c['story']), ENT_QUOTES | ENT_HTML5)) > 20000) {
-        $errors[] = 'The story can be at most 20,000 characters.';
-    }
-    [$c['stable_id'], $stableError] = parse_stable_choice($_POST['stable_id'] ?? '', $stables);
-    if ($stableError) $errors[] = $stableError;
+    // Name, Horse ID, breed, stable, text fields, story and Other (includes/horse_fields.php).
+    [$c, $errors] = parse_horse_fields($_POST, $c, $stables, fn(string $hid) => horse_id_taken_by($hid, $editing ? (int) $c['id'] : 0));
     [$links, $linkErrors] = parse_link_rows($_POST['links'] ?? []);
     array_push($errors, ...$linkErrors);
     [$lineage, $lineageErrors] = parse_lineage($_POST['lineage'] ?? []);
@@ -62,19 +46,6 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     foreach (['value' => 'prestige', 'min' => 'prestige_min', 'max' => 'prestige_max'] as $field => $column) {
         if ($prestigeErrors) $c[$column] = trim((string) ($_POST["prestige_$field"] ?? ''));
     }
-    if ($c['name'] === '') $errors[] = 'Give the horse a name.';
-    $c['horse_id'] = trim((string) ($_POST['horse_id'] ?? ''));
-    if ($c['horse_id'] !== '') {
-        if (!preg_match('/^[A-Za-z0-9][A-Za-z0-9._#-]{0,39}$/', $c['horse_id'])) {
-            $errors[] = 'The Horse ID can have up to 40 letters, numbers, dots, dashes, underscores or #, with no spaces.';
-        } else {
-            $taken = db()->prepare('SELECT name FROM characters WHERE horse_id = ? COLLATE NOCASE AND id != ?');
-            $taken->execute([$c['horse_id'], $editing ? $c['id'] : 0]);
-            if ($other = $taken->fetchColumn()) $errors[] = "The Horse ID {$c['horse_id']} is already used by $other.";
-        }
-    }
-    if (!isset(breeds()[$c['breed']])) $errors[] = 'Choose a breed.';
-    if ($c['sex'] !== '' && !in_array($c['sex'], SEXES, true)) $errors[] = 'Choose a valid sex.';
 
     // Base artwork: its own picture (uploaded or linked), shown by the toggle on the horse's page
     // (not part of the gallery, and with no thumbnail).

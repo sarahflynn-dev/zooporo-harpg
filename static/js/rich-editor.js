@@ -50,7 +50,10 @@
         return box.innerHTML;
     }
 
-    for (const root of document.querySelectorAll('[data-rich-editor]')) {
+    // Turns one .rich-editor into a live editor. Also used for rows added later (mass-edit.js).
+    function initRichEditor(root) {
+        if (root.dataset.ready) return;
+        root.dataset.ready = '1';
         const textarea = root.querySelector('textarea');
         const area = root.querySelector('.rich-area');
         const toolbar = root.querySelector('.rich-toolbar');
@@ -130,6 +133,8 @@
         }
         document.addEventListener('selectionchange', updateState);
     }
+    window.initRichEditor = initRichEditor;
+    document.querySelectorAll('[data-rich-editor]').forEach(initRichEditor);
 
     // Featuring: add and remove horse / handler / pet rows. Without JavaScript each type shows
     // one blank row per save.

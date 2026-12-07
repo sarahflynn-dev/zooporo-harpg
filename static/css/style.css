@@ -1025,3 +1025,35 @@ a.fig-label:hover { transform: rotate(-2deg) translateY(-3px); box-shadow: 0 12p
     .profile-actions { position: static; width: 100%; padding: 0 calc(var(--bs-gutter-x) * .5); justify-content: flex-end; margin-bottom: calc(var(--bs-gutter-y) * -1 + .5rem) }
     .profile-actions ~ .col-lg-5 .page-title { padding-right: 0 }
 }
+
+/* Admin mass edit of horses (pages/characters/mass_edit.php) */
+.mass-edit { padding: 1rem }
+.mass-tools { max-width: 26rem }
+.mass-table { min-width: 92rem; font-size: .95rem }
+.mass-table th { white-space: nowrap }
+.mass-table td { padding: .35rem .3rem; vertical-align: middle }
+.mass-table td .form-control-sm, .mass-table td .form-select-sm { min-width: 7rem }
+.mass-table input[name$="[name]"] { min-width: 10rem }
+.mass-table input[name$="[coat]"], .mass-table input[name$="[genotype]"] { min-width: 12rem; font-family: ui-monospace, "Cascadia Mono", Consolas, monospace; font-size: .85rem } /* phenotype, genotype */
+.mass-thumb a { display: flex; align-items: center; justify-content: center; width: 2.6rem; height: 3.4rem; border-radius: 8px; overflow: hidden;
+    border: 1px solid var(--line-dark); background: var(--paper-2); color: var(--gold); text-decoration: none; font-family: var(--serif) }
+.mass-thumb img { width: 100%; height: 100%; object-fit: cover }
+.mass-row[data-dirty] > tr:first-child > td:first-child { box-shadow: inset 3px 0 0 var(--moss) } /* changed */
+.mass-more > td { border-top: 0; background: rgba(255, 255, 255, .25) }
+.mass-row + .mass-row > tr:first-child > td { border-top: 1px solid var(--line-dark) }
+.mass-picture { display: grid; gap: .25rem; width: 11rem }
+.mass-picture input[type=file] { font-size: .75rem }
+
+/* Horses page: a group per breed, under a divider with its name; 5 cards a row (3 on phones) */
+.breed-group + .breed-group { margin-top: 2.5rem }
+.breed-divider { display: flex; align-items: center; gap: 1rem; margin: 0 0 1.5rem; font-size: .72rem; letter-spacing: .2em; color: var(--ink-soft) }
+.breed-divider::before, .breed-divider::after { content: ""; flex: 1; border-top: 1px solid var(--line-dark) }
+.breed-divider::before { max-width: 2.5rem }
+.breed-divider-count { margin-left: .35rem; opacity: .6 }
+.horse-grid { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 1.5rem 1.25rem }
+.horse-grid > [class*="col-"] { width: auto; max-width: none; padding: 0 }
+@media (max-width: 767.98px) {
+    .horse-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 1rem .6rem }
+    .horse-grid .character-card h2 { font-size: 1rem }
+    .horse-grid .character-card .caps, .horse-grid .character-card .show-name { font-size: .55rem }
+}
