@@ -483,6 +483,8 @@ footer a:hover { color: var(--gold) }
 .facts dt { font-size: .66rem; padding-top: .35rem; color: var(--ink-soft) }
 .facts dd { margin: 0; font-size: 1.2rem }
 .story { line-height: 1.7 }
+/* Above the row under it: a .row.g-5 pulls itself up 3rem (its gutter) and would cover the link. */
+.back-link { position: relative; z-index: 1 }
 .back-link::after { display: none }
 .back-link::before { content: "←"; font-size: 1rem }
 
